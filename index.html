@@ -2,402 +2,460 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Z4mokXOu7Q3+naSm96YKiXrzSQ6xVGqofZ4B0FXNGH8=' 'sha256-LcvJYa3/vcBaUDLP8lu6j72c7P1GIJKX92MgGvnLAos='; style-src 'sha256-8KIzHOoYEgKpJzp4iZdfdyKWSJRm8bKCIGbcw4Qfeuo='; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-f32fzl33VCiKXCqj2nf1u88ywCVsZOBElQKnmKoC6Bg=' 'sha256-7LpVngoh1Az1htV61E8evA0z6ZgDmFlO0s3hqJHxBMU='; style-src 'sha256-p6arlv24LIXbf9Lu0iFYSKkggiV6fKnDMjvxujmaVvA='; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daily log</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#F2F3F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Daily log">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>/* White or dark: what was chosen under More, or else what the phone uses. Runs before the page is drawn, so nothing flashes. */
-const KEY_LOOK = 'daily-log:look';
+<script>/* Dark, white or like the phone: what was chosen under More, dark at first. Runs before the page is drawn, so nothing flashes. */
+const KEY_LOOK = 'daily-log:theme';
 const night = matchMedia('(prefers-color-scheme: dark)');
-const chosenLook = () => { try { const v = localStorage.getItem(KEY_LOOK); return v === 'light' || v === 'dark' ? v : 'auto'; } catch (e) { return 'auto'; } };
+const chosenLook = () => { try { const v = localStorage.getItem(KEY_LOOK); return ['light', 'auto'].includes(v) ? v : 'dark'; } catch (e) { return 'dark'; } };
 const applyLook = () => {
   const v = chosenLook();
   const dark = v === 'auto' ? night.matches : v === 'dark';
   document.documentElement.dataset.look = dark ? 'dark' : 'light';
-  for (const m of document.querySelectorAll('meta[name=theme-color]')) m.content = dark ? '#000000' : '#F2F3F6';   // the strip with the clock
+  for (const m of document.querySelectorAll('meta[name=theme-color]')) m.content = dark ? '#000000' : '#F2F2F7';   // the strip with the clock
 };
 applyLook();
 night.addEventListener('change', applyLook);
 </script>
-<style>/* One look on every page: the iPhone's own letters, white cards on grey, and one black card with the numbers that matter */
+<style>/* The look of the owner's Health app: black page, dark grey cards, a coloured top, thick rounded numbers and flat bars. One colour for each subject. */
 :root {
-  color-scheme: light;
-  --bg: #F2F3F6; --card: #FFFFFF; --ink: #101318; --muted: #5C6370; --line: #E9EBEF; --fill: #F1F2F5; --press: #E6E8ED; --hollow: #C3C8D0;
-  --accent: #0B7F47; --soft: #E9F7EF; --done: #15995A; --main: #101318; --on-main: #FFFFFF; --red: #BE2F1B; --warm: #FFF0E0; --on-warm: #8A4500;
-  --hero-1: #242A34; --hero-2: #0D0F13; --hero-edge: #FFFFFF12; --shade: 0 1px 2px #1013180A, 0 8px 24px #1013180B; --lift: 0 10px 30px #10131830, 0 0 0 1px #10131810; --float: #FFFFFF; --float-on: #ECEEF2;
-  --lower: #00695E; --pull: #5836AC; --push: #AC391B; --legs: #006052; --upper: #2346BC; --rest: #4B5563;
-  --sleep: #5250C9; --steps: #B74E06; --water: #1467B8; --waist: #96369F; --wt: #0B716C;
-}
-:root[data-look=dark] {
   color-scheme: dark;
-  --bg: #000000; --card: #17191D; --ink: #F4F5F7; --muted: #A1A8B3; --line: #282B31; --fill: #24272D; --press: #2E3239; --hollow: #535964;
-  --accent: #45DB8B; --soft: #12301F; --done: #1FA765; --main: #F4F5F7; --on-main: #0D0F13; --red: #FF8F7D; --warm: #35240F; --on-warm: #FFC58C;
-  --hero-1: #2A2F39; --hero-2: #15171B; --hero-edge: #FFFFFF1C; --shade: none; --lift: 0 10px 34px #000000, 0 0 0 1px #FFFFFF1F; --float: #26292F; --float-on: #3D424B;
-  --lower: #4FCBB9; --pull: #BBA6FF; --push: #FF9F84; --legs: #4FCBA8; --upper: #A6B8FF; --rest: #A1A8B3;
-  --sleep: #A9A7FF; --steps: #FFA15C; --water: #74B8FF; --waist: #E59BEE; --wt: #5FD0C9;
+  --bg: #000000; --card: #1C1C1E; --under: #1C1C1E; --card-2: #2C2C2E; --ink: #FFFFFF; --muted: #98989F; --axis: #6C6C70; --line: #323235; --grid: #1F1F21; --cut: #37373A;
+  --fill: #2C2C2E; --fill-2: #3A3A3C; --bar: #48484A; --bar-2: #39383D; --chip: #5B5A5F; --outline: #3A3A3A; --chev: #5C5C61; --avg: #959496;
+  --blue: #0091FF; --orange: #FE5711; --indigo: #6E7DFC; --aqua: #36B0FF; --pink: #FF325E;
+  --t-blue: #0091FF; --t-orange: #FE5711; --t-indigo: #6E7DFC; --t-aqua: #36B0FF; --t-pink: #FF325E; --tab: #36B0FF;
+  --glass: #242426; --glass-on: #3E3E41; --glass-edge: #FFFFFF2E; --scrim: 0, 0, 0; --lift: 0 10px 34px #000000A6;
+  --round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
-/* the black card looks the same day and night */
-:root { --h-ink: #FFFFFF; --h-muted: #A9B0BC; --h-line: #FFFFFF1A; --h-track: #FFFFFF1F; --protein: #3DDB85; --kcal: #FF9E45; --over: #FF8072; }
+:root[data-look=light] {
+  color-scheme: light;
+  --bg: #F2F2F7; --card: #FFFFFF; --under: #F2F2F7; --card-2: #FFFFFF; --ink: #000000; --muted: #6A6A70; --axis: #7C7C82; --line: #E3E3E8; --grid: #DDDDE2; --cut: #CDCDD3;
+  --fill: #EFEFF4; --fill-2: #E3E3E9; --bar: #C9C9CF; --bar-2: #DADAE0; --chip: #FFFFFF; --outline: #C9C9CF; --chev: #B4B4BA; --avg: #8E8E93;
+  --t-blue: #0068D1; --t-orange: #C93A00; --t-indigo: #4B53D6; --t-aqua: #0071B8; --t-pink: #D81546; --tab: #0068D1;
+  --glass: #FFFFFF; --glass-on: #E6E6EB; --glass-edge: #0000001A; --scrim: 242, 242, 247; --lift: 0 10px 34px #0000002E;
+}
+.c-food { --c: var(--blue); --t: var(--t-blue); } .c-workout, .c-steps { --c: var(--orange); --t: var(--t-orange); } .c-sleep { --c: var(--indigo); --t: var(--t-indigo); }
+.c-water { --c: var(--aqua); --t: var(--t-aqua); } .c-wt { --c: var(--pink); --t: var(--t-pink); }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+i { font-style: normal; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); }
-body { font: 400 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); min-height: 100vh; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+body { font: 500 14.5px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); min-height: 100vh; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 button, input, select, textarea { font: inherit; color: inherit; border: 0; border-radius: 0; background: none; -webkit-appearance: none; appearance: none; }
 button { cursor: pointer; text-align: left; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 button:disabled { cursor: default; }
-:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 2.5px solid var(--t-aqua); outline-offset: 2px; }
 ul, ol { list-style: none; }
-b { font-weight: 600; }
-small { font-size: 13px; line-height: 1.35; color: var(--muted); }
-.icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-main { max-width: 560px; margin: 0 auto; padding: calc(6px + env(safe-area-inset-top)) 0 calc(116px + env(safe-area-inset-bottom)); }
-section { margin: 28px 16px 0; }
-.title { font-size: 20px; line-height: 1.2; font-weight: 700; letter-spacing: -.017em; margin: 0 4px 10px; }
-.titlerow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.count { font-size: 14px; color: var(--muted); margin-right: 4px; font-variant-numeric: tabular-nums; }
-.hint, .quiet { color: var(--muted); font-size: 14px; }
-.hint { margin-top: 8px; }
-.card, .note, .lift { background: var(--card); border-radius: 22px; box-shadow: var(--shade); }
-.pad { padding: 16px; }
-.pad-x { padding: 0 4px; }
-.plan li { padding-right: 10px; }
-.plan li + li::before, .plan .add::before { left: 16px !important; }
-
-/* the name of the page */
-.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 4px 20px 0; }
-.kicker { min-height: 40px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--muted); }
-.top h1, .subhead h1, .cover h1 { font-size: 32px; line-height: 1.12; font-weight: 700; letter-spacing: -.021em; text-wrap: balance; }
-.top h1 { grid-column: 1; }
-.top .wide { grid-column: 1 / -1; }
+b { font-weight: 700; }
 p { text-wrap: pretty; }
-.today { grid-area: 1 / 2; align-self: start; justify-self: end; min-height: 44px; margin: -4px -8px 0; padding: 0 8px; font-size: 15px; font-weight: 600; color: var(--accent); }
-.today:active { opacity: .55; }
-.pill { min-height: 34px; padding: 0 14px; border-radius: 17px; font-size: 14px; font-weight: 600; white-space: nowrap; background: var(--fill); }
-.change { grid-area: 2 / 2; background: var(--card); box-shadow: var(--shade); position: relative; display: flex; align-items: center; gap: 5px; min-height: 38px; padding: 0 11px 0 15px; border-radius: 19px; font-size: 15px; font-weight: 600; }
-.change .icon { width: 17px; height: 17px; stroke-width: 2.2; color: var(--muted); }
-.change select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
-.change:focus-within { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+small { font-size: 12px; line-height: 1.35; color: var(--muted); }
+.icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.solid { width: 16px; height: 16px; flex: none; fill: currentColor; stroke: currentColor; stroke-width: .5; stroke-linejoin: round; }
+.s-workout, .s-progress { stroke-width: 1.8; }
+main { max-width: 560px; margin: 0 auto; padding: env(safe-area-inset-top) 0 calc(118px + env(safe-area-inset-bottom)); }
 
-/* the week: the ring around a date shows how much of that day is done */
-.strip { display: flex; align-items: center; padding: 10px 8px 0; touch-action: pan-y; }
-.day { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 2px 0; }
-.day > span { font-size: 12px; line-height: 1.2; font-weight: 600; color: var(--muted); }
-.disc { position: relative; width: min(40px, 100%); aspect-ratio: 1; }
-.disc svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.disc b { position: absolute; inset: 12.5%; display: grid; place-items: center; border-radius: 50%; font-size: 16px; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.disc circle { fill: none; stroke: var(--press); stroke-width: 2.6; }
-.disc .arc { stroke: var(--done); }
-.now > span, .now b { color: var(--accent); font-weight: 700; }
-.day.on > span { color: var(--ink); }
-.day.on b { background: var(--main); color: var(--on-main); }
+/* the coloured top of a page */
+.crown { position: relative; padding: 10px 20px 0; color: #FFFFFF; }
+.crown::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * env(safe-area-inset-top)) max(0px, calc(50vw - 280px)) auto; inset-inline: calc(50% - 50vw); height: calc(236px + env(safe-area-inset-top)); background: linear-gradient(90deg, #41488E, #4B487F 24%, #6B4157 52%, #7E3D3B 68%, #923816); -webkit-mask-image: linear-gradient(#000 38%, #000000B8 56%, #00000052 76%, transparent); mask-image: linear-gradient(#000 38%, #000000B8 56%, #00000052 76%, transparent); }
+/* An icon made before this version keeps a plain strip behind the clock: there the colour comes up out of the black */
+.flat .crown::before { -webkit-mask-image: linear-gradient(transparent, #000 74px, #000 42%, #000000B8 58%, #00000052 77%, transparent); mask-image: linear-gradient(transparent, #000 74px, #000 42%, #000000B8 58%, #00000052 77%, transparent); }
+[data-look=light] .crown::before { height: calc(100% + 66px + env(safe-area-inset-top)); -webkit-mask-image: linear-gradient(#000 calc(100% - 74px), transparent); mask-image: linear-gradient(#000 calc(100% - 74px), transparent); }
+body { position: relative; z-index: 0; overflow-x: hidden; }
+/* The clock is always white when the page runs behind it, so the white theme keeps the colour there */
+[data-look=light] body::before { content: ""; position: fixed; z-index: 7; left: 0; right: 0; top: 0; height: calc(env(safe-area-inset-top) * 1.25); -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); pointer-events: none; background: linear-gradient(90deg, #41488E, #4B487F 24%, #6B4157 52%, #7E3D3B 68%, #923816); }
+.over { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.kicker { flex: 1; font-size: 13px; font-weight: 700; color: #FFFFFFBF; }
+.title1 { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+h1 { font-size: 32px; line-height: 1.15; font-weight: 800; letter-spacing: 0; text-wrap: balance; }
+.turns { display: flex; margin-right: -8px; }
+.turn { width: 40px; height: 44px; display: grid; place-items: center; }
+.turn .icon { width: 20px; height: 20px; }
+.turn:disabled { opacity: .3; }
+.today { min-height: 34px; padding: 0 14px; border-radius: 17px; font-size: 13px; font-weight: 700; background: #FFFFFF24; }
+.today:active, .turn:active { opacity: .55; }
+.change { position: relative; display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px 0 17px; border-radius: 22px; font-size: 13.5px; font-weight: 700; background: #FFFFFF24; box-shadow: inset 0 0 0 .5px #FFFFFF3D; }
+.change .icon { width: 17px; height: 17px; }
+.change select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; color: #000; cursor: pointer; }
+.change:focus-within { outline: 2.5px solid #FFFFFF; outline-offset: 2px; }
+
+/* the week: the bar under a date shows how much of that day is done */
+.strip { display: flex; margin: 10px -9px 4px; touch-action: pan-y; }
+.day { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 2px 0 6px; color: #FFFFFF; }
+.day > span:first-child { font-size: 11px; line-height: 1.3; font-weight: 700; color: #FFFFFFA3; }
+.day b { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; font: 700 17px/1 var(--round); }
+.day.now b { color: #7CCBFF; }
+.day.on > span:first-child { color: #FFFFFF; }
+.day.on b { background: #FFFFFF; color: #000000; }
+.part { width: 22px; height: 4px; border-radius: 2px; background: #FFFFFF2B; overflow: hidden; }
+.part i { display: block; width: 0; height: 100%; border-radius: 2px; background: #FFFFFF; transition: width .45s cubic-bezier(.2, .8, .2, 1); }
 .later { opacity: .5; }
 .later.on { opacity: 1; }
-.turn { width: 32px; height: 56px; display: grid; place-items: center; color: var(--muted); }
-.turn .icon { width: 18px; height: 18px; stroke-width: 2.4; }
-.turn:disabled { opacity: .25; }
-.arc { stroke-dasharray: 100 100; stroke-linecap: round; transition: stroke-dashoffset .55s cubic-bezier(.2, .8, .2, 1); }
 
-/* the black card */
-.hero { margin: 14px 16px 0; padding: 18px; border-radius: 26px; color: var(--h-ink); background: var(--hero-2) linear-gradient(150deg, var(--hero-1), var(--hero-2) 72%); box-shadow: inset 0 0 0 1px var(--hero-edge); }
-.hero .quiet, .hero .hint { color: var(--h-muted); }
-.sums { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 20px; align-items: center; }
-.rings { width: 100%; display: block; }
-.rings circle { fill: none; stroke-width: 12.5; }
-.rings .track { opacity: .2; }
-.rings .p { stroke: var(--protein); }
-.rings .k { stroke: var(--kcal); }
-.rings .arc.p { stroke: url(#shine-p); }
-.rings .arc.k { stroke: url(#shine-k); }
-.hero.high .k, .hero.high .arc.k { stroke: var(--over); }
-.sum { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 8px; }
-.sum + .sum { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--h-line); }
-.sum h2 { font-size: 14px; font-weight: 600; color: var(--protein); }
-.sum + .sum h2 { color: var(--kcal); }
-.sum p { grid-column: 1 / -1; font-size: 15px; color: var(--h-muted); white-space: nowrap; }
-.sum b { font-size: 29px; line-height: 1.15; font-weight: 700; letter-spacing: -.03em; color: var(--h-ink); }
-.sum small { color: var(--h-muted); font-variant-numeric: tabular-nums; }
-.sum.high h2, .sum.high small { color: var(--over); }
-.sum.good small { font-weight: 600; color: var(--protein); }
-.go.light { margin-top: 18px; min-height: 50px; padding: 12px 18px; background: #FFFFFF; color: #101318; }
-.ready { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; margin-top: 18px; border-radius: 17px; font-size: 15px; font-weight: 500; color: var(--protein); background: #3DDB8517; }
-.ready .icon { width: 19px; height: 19px; stroke-width: 2.6; }
+/* what stays at the top once the title has scrolled away: nothing but a soft edge, where the page fades out under the clock */
+.mini { position: fixed; z-index: 5; left: 0; right: 0; top: 0; padding-top: env(safe-area-inset-top); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .18s, visibility .18s; }
+.mini.on { opacity: 1; visibility: visible; }
+.edge { position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: calc(env(safe-area-inset-top) + 16px); pointer-events: none; background: linear-gradient(rgb(var(--scrim)) 30%, rgba(var(--scrim), .8) 55%, rgba(var(--scrim), .35) 80%, rgba(var(--scrim), 0)); }
+.mini.has-full .edge { height: calc(env(safe-area-inset-top) + 28px); background: linear-gradient(rgb(var(--scrim)) 55%, rgba(var(--scrim), .85) 66%, rgba(var(--scrim), .4) 84%, rgba(var(--scrim), 0)); }
+.glass { background: var(--glass); box-shadow: inset 0 0 0 .7px var(--glass-edge), var(--lift); }
+.mini > .full { display: grid; min-height: 50px; margin: 3px max(20px, calc(50vw - 260px)); font-size: 16.5px; grid-template-columns: 1fr 1fr; gap: 0 18px; padding: 5px 20px 10px; place-items: stretch; border-radius: 25px; }
+.flat .mini > .full { margin-top: 8px; }
+.mini p { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.mini p b { font: 700 17px/1.2 var(--round); color: var(--ink); }
+.mini .end { text-align: right; align-self: center; }
+.mini .long { height: 6px; margin-top: 4px; border-radius: 3px; }
+.mini .long i { border-radius: 3px; }
+.mini .whole { grid-column: 1 / -1; }
 
-/* the same numbers, small, once the black card has scrolled away */
-.mini { position: sticky; top: 0; height: 0; z-index: 5; }
-.mini > div { position: absolute; left: 0; right: 0; top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; padding: calc(9px + env(safe-area-inset-top)) 20px 11px; background: var(--card); box-shadow: 0 1px 0 var(--line), 0 6px 18px #1013180F; opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .18s, transform .18s, visibility .18s; }
-.mini.on > div { opacity: 1; visibility: visible; transform: none; }
-.mini p { font-size: 14px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.mini b { font-size: 16px; font-weight: 700; color: var(--ink); }
-.mini .end { text-align: right; }
-.mini div > .bar { grid-row: 2; grid-column: 1 / -1; margin-top: 7px; }
-.bar { display: block; height: 5px; margin-top: 5px; border-radius: 3px; background: var(--press); overflow: hidden; }
-.bar i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--done); transition: width .35s ease-out; }
-.bar.k i { background: #F08A24; }
-.bar.high i { background: var(--red); }
+/* cards */
+.card { margin: 10px 20px 0; padding: 17px; border-radius: 27px; background: var(--card); }
+section > .card { margin-left: 0; margin-right: 0; padding: 0; }
+section > .card.pad { padding: 17px; }
+section:not(.card) { margin: 0 20px; }
+.crown + .card { margin-top: 12px; }
+.title { margin: 34px 37px 12px; font-size: 19.5px; line-height: 24px; font-weight: 800; }
+section > .title, .titlerow > .title { margin-left: 17px; margin-right: 17px; }
+.titlerow { display: flex; align-items: baseline; justify-content: space-between; }
+.count { margin-right: 17px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.label { display: flex; align-items: center; gap: 4px; width: 100%; min-height: 18px; font-size: 12.5px; line-height: 18px; color: var(--t); }
+button.label { position: relative; }
+button.label::after { content: ""; position: absolute; inset: -17px -17px -12px; }
+.label > b { font-weight: 700; }
+.label .side { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.label > .icon { width: 17px; height: 17px; margin: 0 -5px 0 4px; stroke-width: 3; color: var(--chev); }
+.label > b + .icon { margin-left: auto; }
+.label .solid { margin-left: -1px; }
+button.label:active, .link:active { opacity: .6; }
+.say { margin-top: 12px; font-weight: 700; line-height: 24px; }
+.hero > .say:first-child { margin-top: 0; }
+.quiet, .hint { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.card > .quiet { margin-top: 6px; }
+.hint { margin-top: 9px; font-size: 12px; }
+.pad-x { padding: 0 17px; }
+.num { white-space: nowrap; }
+.num > b, .num .box { font: 700 26px/32px var(--round); letter-spacing: 0; }
+.unit { margin-left: 4px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.spot { display: flex; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 700; line-height: 1.4; color: var(--t); }
+.spot::before { content: ""; width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--c); }
+.nodata { font-weight: 700; }
+
+/* long bars */
+.sums { margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+.sum + .sum { margin-top: 18px; }
+.long { position: relative; display: block; height: 27px; margin-top: 6px; border-radius: 5px; background: var(--bar-2); overflow: hidden; }
+.long i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 5px; background: var(--c); overflow: hidden; transition: width .55s cubic-bezier(.2, .8, .2, 1); }
+.long b { position: absolute; left: 7.5px; line-height: 27px; font-size: 12.25px; color: var(--ink); white-space: nowrap; }
+.long i b { color: #FFFFFF; }
+.c-water .long i b { color: #00182B; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.duo .sum + .sum { margin-top: 0; }
+.duo .num > b, .duo .num > .unit { color: var(--t); }
+.duo .num .unit { margin-left: 2px; }
+.duo .grey { --c: var(--avg); --t: var(--muted); }
+.bare .long { background: none; }
+.bare .grey { --c: var(--bar); }
+.bare .grey .long i b { color: var(--ink); }
+
+/* small columns */
+.metric { min-height: 136px; display: flex; flex-direction: column; }
+button.card { width: calc(100% - 40px); align-items: stretch; }
+.metric .low { flex: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 8px 0 3px; min-height: 54px; }
+.hero.metric .low { margin-top: 10px; }
+.minis { flex: none; display: flex; align-items: flex-end; gap: 3.5px; height: 50px; margin-bottom: 5px; }
+.minis i { width: 8px; border-radius: 1.5px; background: var(--bar); transition: height .35s cubic-bezier(.2, .8, .2, 1), background .2s; }
+.minis i:last-child { background: var(--c); }
+.minis .none, .minis .none:last-child { height: 3px; background: var(--bar-2); }
+.lifts i, .lifts i:last-child { position: relative; height: 100%; background: var(--bar); overflow: hidden; }
+.lifts u { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--c); transition: height .4s cubic-bezier(.2, .8, .2, 1); }
+.miniline { flex: none; width: 78px; height: 50px; margin-bottom: 5px; overflow: visible; }
+.miniline polyline { fill: none; stroke: var(--bar); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.miniline .dot { fill: var(--avg); stroke: var(--card); stroke-width: 2; paint-order: stroke; }
+.miniline .last { fill: var(--c); stroke: var(--card); stroke-width: 4; paint-order: stroke; }
+.miniline .none { fill: var(--bar); }
+
+/* a number that is typed straight into its card */
+.metric .low, .lift .low { cursor: text; }
+.link .low { cursor: pointer; }
+.metric .num, .lift .low .num { display: flex; align-items: baseline; }
+.grow { display: inline-grid; }
+.grow::after { content: attr(data-v); grid-area: 1 / 1; visibility: hidden; white-space: pre; font: 700 26px/40px var(--round); padding-right: 1px; }
+.grow .box, .grow .box:focus { grid-area: 1 / 1; width: 0; min-width: 100%; height: 40px; padding: 0; text-align: left; background: none; box-shadow: none; border-radius: 0; }
+.grow .box::placeholder { color: var(--t-blue); font-weight: 700; opacity: 1; }
+.grow .box:focus::placeholder { color: var(--bar); }
+.metric .unit, .lift .low .unit { line-height: 40px; }
+.tile:focus-within, .lift:focus-within { box-shadow: none; }
+.odd { margin-top: 8px; font-size: 13.5px; font-weight: 700; line-height: 1.35; color: var(--t-orange); }
 
 /* messages in the page */
-.note { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1px 12px; margin: 12px 16px 0; padding: 12px 14px 12px 16px; }
-.note h2 { font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
-.note p { grid-column: 2; font-size: 14px; color: var(--muted); }
-.note .chip-icon { grid-row: 1 / span 2; align-self: start; margin-top: 3px; }
-.note .pill { grid-area: 1 / 3 / span 2; }
-.chip-icon { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 11px; color: var(--c, var(--accent)); background: color-mix(in srgb, var(--c, var(--accent)) 13%, transparent); }
-.chip-icon .icon { width: 20px; height: 20px; }
-.c-wt { --c: var(--wt); } .c-sleep { --c: var(--sleep); } .c-steps { --c: var(--steps); } .c-water { --c: var(--water); } .c-waist { --c: var(--waist); } .c-warm { --c: var(--steps); }
+.note .say { margin-top: 9px; }
+.note .pill { margin-top: 12px; }
+h2.label { font-weight: 700; }
 
 /* buttons */
-.go { display: block; width: 100%; min-height: 52px; padding: 14px 18px; border-radius: 17px; background: var(--main); color: var(--on-main); font-size: 17px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; text-align: center; cursor: pointer; }
-.go, .pill, .add, .tick, .day, .change, .swap { transition: transform .12s, opacity .12s; }
-.go:active, .pill:active, .change:active { transform: scale(.975); opacity: .88; }
-.add:active, .swap:active, .pick button:active, .row:active { opacity: .55; }
-p + .go { margin-top: 14px; }
-.go + .card { margin-top: 12px; }
-.add, .row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 16px; font-weight: 600; color: var(--accent); }
-.add .icon { width: 26px; height: 26px; padding: 5px; border-radius: 50%; background: var(--soft); stroke-width: 2.8; }
+.go { display: block; width: 100%; min-height: 50px; padding: 13px 18px; border-radius: 25px; background: var(--blue); color: #FFFFFF; font-size: 15px; line-height: 24px; font-weight: 700; text-align: center; cursor: pointer; }
+.go.light { background: var(--fill-2); color: var(--ink); }
+.card > .go, .soon > .go { margin-top: 16px; }
+.go + .go { margin-top: 10px; }
+.go, .pill, .add, .tick, .day, .change, .swap, .label { transition: transform .12s, opacity .12s; }
+.go:active, .pill:active, .change:active { transform: scale(.975); opacity: .8; }
+.pill { min-height: 36px; padding: 0 16px; border-radius: 18px; font-size: 13.5px; font-weight: 700; white-space: nowrap; background: var(--fill-2); }
+.add:active, .swap:active, .pick button:active, .row:active, .plainlist button:active { opacity: .55; }
+.add, .row { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 55px; padding: 0 17px; font-weight: 600; color: var(--t-blue); }
+.add .icon { width: 28px; height: 28px; padding: 6px; border-radius: 50%; background: var(--fill); stroke-width: 3; }
 .row { justify-content: space-between; color: var(--ink); }
-.row .icon { width: 17px; height: 17px; stroke-width: 2.3; color: var(--muted); }
+.row .icon, .plainlist .icon { width: 17px; height: 17px; stroke-width: 2.8; color: var(--chev); }
+.rows { padding: 0; }
 .foods + .add, .card .row { position: relative; }
-.foods + .add::before, .foods li + li::before, .pick li + li::before, .plainlist li + li::before, .row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--line); }
-.foods + .add::before, .foods li + li::before { left: 54px; }
+.foods + .add::before, .foods li + li::before, .pick li + li::before, .plainlist li + li::before, .row + .row::before, .plan .row::before { content: ""; position: absolute; top: 0; left: 17px; right: 17px; height: 1px; background: var(--line); }
+.foods + .add::before, .foods li + li::before { left: 58px; }
 
-/* foods */
+/* foods: the plus turns into a bar of colour once the food is eaten */
 .foods li { position: relative; display: flex; align-items: center; gap: 10px; min-height: 66px; padding: 0 12px 0 16px; }
-.tick { flex: 1; min-width: 0; min-height: 65px; padding: 9px 0; display: flex; align-items: center; gap: 12px; }
+.tick { flex: 1; min-width: 0; min-height: 65px; padding: 9px 0; display: flex; align-items: center; gap: 13px; }
 .name { flex: 1; min-width: 0; }
 .name b, .name small { display: block; }
-.name b { line-height: 1.25; letter-spacing: -.01em; overflow-wrap: anywhere; }
-.name i { font-style: normal; font-weight: 400; font-size: 14px; color: var(--muted); }
-.name small { margin-top: 1px; font-variant-numeric: tabular-nums; }
-.ring { width: 26px; height: 26px; flex: none; border-radius: 50%; border: 2px solid var(--hollow); display: grid; place-items: center; transition: background .15s, border-color .15s; }
-.ring .icon { width: 17px; height: 17px; stroke-width: 3; opacity: 0; transform: scale(.4); transition: transform .2s cubic-bezier(.3, 1.6, .5, 1), opacity .1s; }
-.on .ring { background: var(--done); border-color: var(--done); color: #fff; }
-.on .ring .icon { opacity: 1; transform: none; }
-.x { width: 36px; height: 48px; display: grid; place-items: center; color: var(--muted); margin-right: -6px; }
-.x .icon { width: 19px; height: 19px; }
+.name b { font-weight: 600; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.name i { font-style: normal; font-weight: 500; font-size: 13px; color: var(--muted); }
+.name small { margin-top: 1px; }
+.foods li:not(.on) .name b { color: var(--muted); }
+.dot { position: relative; width: 28px; height: 28px; flex: none; display: grid; place-items: center; color: var(--t-blue); }
+.dot::before { content: ""; position: absolute; width: 28px; height: 28px; border-radius: 14px; background: var(--fill); transition: width .28s cubic-bezier(.3, 1.3, .5, 1), height .28s cubic-bezier(.3, 1.3, .5, 1), border-radius .28s, background .16s; }
+.dot .icon { position: relative; width: 16px; height: 16px; stroke-width: 3; transition: opacity .12s, transform .2s; }
+.on .dot::before { width: 7px; height: 38px; border-radius: 2.5px; background: var(--blue); }
+.on .dot .icon { opacity: 0; transform: scale(.4); }
+.plan li { padding-right: 10px; }
+.plan li + li::before, .plan .add::before { left: 17px !important; }
+.x { width: 36px; height: 48px; display: grid; place-items: center; margin-right: -6px; color: var(--muted); }
+.x .icon { width: 18px; height: 18px; }
 .pick li { position: relative; }
-.pick button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 9px 16px; min-height: 60px; }
-.per { text-align: right; font-variant-numeric: tabular-nums; }
+.pick button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 9px 17px; min-height: 60px; }
+.per { text-align: right; }
 .per b, .per small { display: block; }
-.per b { font-size: 15px; font-weight: 500; }
+.per b { font-size: 13.5px; font-weight: 600; }
 
 /* boxes for numbers */
-.box { width: 100%; height: 46px; border-radius: 13px; background: var(--fill); text-align: center; font-size: 18px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.box.text { text-align: left; padding: 0 14px; font-size: 17px; }
-.box:focus, .amt:focus-within, textarea:focus { outline: none; background: var(--card); box-shadow: 0 0 0 2px var(--accent); }
-.box::placeholder, textarea::placeholder { color: var(--muted); font-weight: 400; opacity: .85; }
+.box { width: 100%; height: 44px; border-radius: 11px; background: var(--fill); text-align: center; font: 600 18px/1.2 var(--round); }
+.box.text { text-align: left; padding: 0 14px; font: 500 16px/1.3 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+.box:focus, .amt:focus-within, textarea:focus { outline: none; box-shadow: 0 0 0 2px var(--t-aqua); }
+.box::placeholder, textarea::placeholder { color: var(--muted); font-weight: 400; opacity: .8; }
 .box:focus::placeholder { color: transparent; }
 .box:disabled { opacity: .55; }
-.amt { flex: none; display: flex; align-items: center; min-width: 104px; height: 44px; padding-right: 12px; border-radius: 13px; background: var(--fill); cursor: text; }
-.amt .box, .amt .box:focus { flex: 1 0 46px; width: 46px; height: 44px; padding: 0 0 0 8px; text-align: right; background: none; box-shadow: none; font-size: 17px; }
-.unit { margin-left: 4px; font-size: 14px; color: var(--muted); white-space: nowrap; }
-li:not(.on) .amt .box { color: var(--muted); font-weight: 500; }
-.odd { color: var(--red); font-weight: 500; font-size: 14px; line-height: 1.35; margin-top: 8px; }
-
-/* the row of the day: weight, sleep, steps, water */
-.body { margin-top: 12px; }
-.tilerow { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
-.tile { display: flex; flex-direction: column; align-items: center; padding: 11px 0 11px; border-radius: 18px; background: var(--card); box-shadow: var(--shade); text-align: center; cursor: text; }
-.tile.wrong { box-shadow: 0 0 0 1.5px var(--red); }
-.tile.wrong:focus-within { box-shadow: 0 0 0 2px var(--accent); }
-.body .odd { padding: 11px 14px; border-radius: 14px; background: color-mix(in srgb, var(--red) 9%, var(--card)); }
-.sign { width: 26px; height: 26px; display: grid; place-items: center; color: var(--c); }
-.sign .icon { grid-area: 1 / 1; transition: transform .22s cubic-bezier(.3, 1.6, .5, 1), opacity .12s; }
-.sign .done { width: 24px; height: 24px; padding: 4px; border-radius: 50%; color: #fff; background: var(--done); stroke-width: 3.2; opacity: 0; transform: scale(.4); }
-.tile.ok .sign .icon { opacity: 0; }
-.tile.ok .sign .done { opacity: 1; transform: none; }
-.tile .box, .tile .box:focus { height: 34px; margin: 3px 0 1px; border-radius: 0; background: none; box-shadow: none; font-size: 19px; letter-spacing: -.02em; }
-.tile.long .box { font-size: 16px; }
-.tile .box::placeholder { font-size: 23px; font-weight: 400; color: var(--accent); opacity: 1; }
-.tile:focus-within { box-shadow: 0 0 0 2px var(--accent); }
-.tile b { font-size: 13px; line-height: 1.25; }
-.tile small { font-size: 12px; line-height: 1.3; }
-.link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 66px; padding: 10px 14px 10px 16px; }
-.link > .icon { width: 18px; height: 18px; stroke-width: 2.3; color: var(--muted); }
-.link:active { opacity: .6; }
+.amt { flex: none; display: flex; align-items: center; min-width: 94px; height: 42px; padding-right: 12px; border-radius: 11px; background: var(--fill); cursor: text; }
+.amt .box, .amt .box:focus { flex: 1 0 46px; width: 46px; height: 42px; padding: 0 0 0 8px; text-align: right; background: none; box-shadow: none; }
+.amt .unit { font-weight: 600; white-space: nowrap; }
+li:not(.on) .amt .box { color: var(--muted); }
 
 /* workout */
-.sets { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 14px 12px; }
-.sets b { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
-.sets > span { text-align: right; font-size: 14px; color: var(--h-muted); }
-.sets > .ups { display: flex; align-items: center; justify-content: flex-end; gap: 5px; font-weight: 500; color: var(--protein); }
-.ups .icon { width: 15px; height: 15px; stroke-width: 2.8; }
-.segs { grid-column: 1 / -1; display: flex; gap: 5px; }
-.segs span { flex: 1; height: 7px; border-radius: 4px; background: var(--h-track); overflow: hidden; }
-.segs i { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--protein); transition: width .35s ease-out; }
-.s-lower { --hue: var(--lower); } .s-pull { --hue: var(--pull); } .s-push { --hue: var(--push); }
-.s-legs { --hue: var(--legs); } .s-upper { --hue: var(--upper); } .s-rest { --hue: var(--rest); }
-.lift { margin-top: 12px; padding: 16px; }
-.lifthead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.lift h2 { font-size: 18px; line-height: 1.3; font-weight: 700; letter-spacing: -.017em; }
-.lifthead h2 { display: flex; gap: 10px; }
-.place { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; font-size: 13px; letter-spacing: 0; color: var(--hue); background: color-mix(in srgb, var(--hue) 13%, transparent); }
-.place i { font-style: normal; }
-.place .icon { display: none; width: 15px; height: 15px; stroke-width: 3.2; }
-.place.ok { color: #fff; background: var(--done); }
-.place.ok i { display: none; }
-.place.ok .icon { display: block; }
-.target { flex: none; padding: 3px 10px; border-radius: 9px; font-size: 15px; font-weight: 600; white-space: nowrap; text-align: right; color: var(--hue); background: color-mix(in srgb, var(--hue) 11%, transparent); font-variant-numeric: tabular-nums; }
-.target small { display: block; font-size: 12px; color: inherit; }
-.how { font-size: 14px; color: var(--muted); }
-.was { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 16px; }
-.was.with-use { min-height: 34px; margin: 9px 0 12px; }
-.tip { font-size: 15px; color: var(--muted); }
+.lift { padding-bottom: 17px; }
+.lift h2 { margin-top: 11px; font-size: 19px; line-height: 1.3; font-weight: 800; }
+.lift > label:first-child h2 { margin-top: 0; }
+.target { margin-top: 1px; font-size: 13px; color: var(--muted); }
+.target b { font: 700 15px/1.3 var(--round); color: var(--ink); }
+.set-bars { height: 20px; margin: 0 0 0 auto; gap: 3px; align-items: stretch; }
+.set-bars i, .set-bars i:last-child { width: 7px; height: 20px; background: var(--bar); }
+.set-bars .ok, .set-bars .ok:last-child { background: var(--c); }
+.was { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; margin-top: 5px; }
+.tip { font-size: 13.5px; color: var(--muted); }
 .tip b { color: var(--ink); }
-.tip.up { display: flex; align-items: center; gap: 6px; margin-top: 4px; padding: 6px 12px 6px 9px; border-radius: 11px; font-weight: 500; color: var(--accent); background: var(--soft); }
+.tip.up { display: flex; align-items: center; gap: 5px; font-weight: 700; color: var(--t-orange); }
 .tip.up b { color: inherit; }
-.tip .icon { width: 17px; height: 17px; stroke-width: 2.6; }
-.grid { display: grid; grid-template-columns: 30px minmax(0, 1fr) 84px 76px; gap: 8px 10px; align-items: center; }
-.cap { font-size: 12px; font-weight: 600; line-height: 1; color: var(--muted); text-align: center; }
+.tip .icon { width: 17px; height: 17px; stroke-width: 3; }
+.grid { display: grid; grid-template-columns: 30px minmax(0, 1fr) 84px 76px; gap: 8px 10px; align-items: center; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.cap { font-size: 11px; font-weight: 700; line-height: 1; color: var(--muted); text-align: center; }
 .cap.side { text-align: left; }
-.no { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; font-size: 13px; font-weight: 700; color: var(--muted); background: var(--fill); }
-.no .icon { display: none; width: 17px; height: 17px; stroke-width: 3; }
-.no.ok { background: var(--done); color: #fff; }
-.no.ok .icon { display: block; }
-.no.ok span { display: none; }
-.prev { font-size: 15px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.swap { display: flex; align-items: center; gap: 10px; width: calc(100% + 32px); min-height: 50px; margin: 16px -16px -16px; padding: 8px 16px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.3; color: var(--muted); }
-.swap .icon { width: 18px; height: 18px; color: var(--hue); }
+.no { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; font: 700 15px/1 var(--round); color: var(--muted); background: var(--fill); transition: background .2s, color .2s; }
+.no.ok { background: var(--c); color: #FFFFFF; }
+.prev { font: 600 15px/1.2 var(--round); color: var(--muted); white-space: nowrap; }
+.swap { display: flex; align-items: center; gap: 10px; width: calc(100% + 34px); min-height: 50px; margin: 16px -17px -17px; padding: 8px 17px; font-size: 13px; line-height: 1.35; color: var(--muted); position: relative; }
+.swap::before { content: ""; position: absolute; top: 0; left: 17px; right: 17px; height: 1px; background: var(--line); }
+.swap .icon { width: 18px; height: 18px; color: var(--t-blue); stroke-width: 2.2; }
 .swap b { color: var(--ink); }
-.single { display: flex; align-items: center; gap: 12px; }
-.single > :first-child { flex: 1; min-width: 0; }
-.single .how { margin-top: 2px; }
+.lift .low { display: block; margin-top: 8px; }
 textarea { display: block; width: 100%; margin-top: 10px; padding: 12px 14px; border-radius: 13px; background: var(--fill); font-size: 16px; resize: none; }
 .raw { font: 16px/1.4 ui-monospace, Menlo, monospace; }
-.lead { font-size: 17px; line-height: 1.4; }
-.hero .lead + .quiet { margin-top: 8px; }
 
 /* progress */
-.tiles { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; }
-.tiles b { display: flex; align-items: flex-end; height: 42px; font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -.03em; }
-.tiles div:first-child b { font-size: 38px; line-height: 1.1; }
-.tiles span { display: block; margin-top: 2px; font-size: 13px; line-height: 1.3; color: var(--h-muted); }
-.tiles + * { margin-top: 18px; }
-.soon .lead { margin-top: 18px; font-weight: 600; }
-.soon .quiet { margin-top: 3px; }
-.later-line { fill: none; stroke: var(--protein); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1 7; }
 .chart { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
-.chart text { font-size: 12px; fill: var(--h-muted); }
-.chart .tick-y { text-anchor: end; }
-.chart .end { font-size: 15px; font-weight: 700; fill: var(--h-ink); }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; min-height: 18px; margin-top: 12px; font-size: 13px; line-height: 18px; color: var(--h-muted); }
-.legend span { display: flex; align-items: center; gap: 6px; }
+.plain { border-top: 1px solid var(--line); }
+figure { margin-top: 18px; }
+.chart text, .bigchart text { font-size: 11px; font-weight: 700; fill: var(--axis); }
+.gridline { stroke: var(--line); stroke-width: 1; }
+.guide { stroke: var(--bar); stroke-width: 2; }
+.goal { fill: var(--fill-2); opacity: .55; }
+.daydot { fill: var(--avg); }
+.line { fill: none; stroke: var(--c); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.weekdot { fill: var(--c); stroke: var(--card); stroke-width: 5; paint-order: stroke; }
+.later-line { fill: none; stroke: var(--bar); stroke-width: 3; stroke-linecap: round; stroke-dasharray: .1 8; }
+.soon { margin-top: 16px; }
+.soon .quiet { margin-top: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; min-height: 18px; margin-top: 12px; font-size: 11.5px; font-weight: 600; line-height: 18px; color: var(--muted); }
+.legend span { display: flex; align-items: center; gap: 5px; }
 .legend span::before { content: ""; flex: none; border-radius: 50%; }
-.k-dot::before { width: 5px; height: 5px; background: #7D8592; }
-.k-avg::before { width: 9px; height: 9px; background: var(--protein); }
-.legend .k-way::before { width: 14px; height: 9px; border-radius: 3px; background: #FFFFFF33; }
-.reading { font-weight: 600; color: var(--h-ink); }
-.gridline { stroke: var(--h-line); stroke-width: 1; }
-.guide { stroke: var(--h-muted); stroke-width: 1; }
-.goal { fill: #FFFFFF1C; }
-.daydot { fill: #7D8592; }
-.line { fill: none; stroke: var(--protein); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.weekdot { fill: var(--protein); stroke: #14171C; stroke-width: 2.5; paint-order: stroke; }
-.verdict { display: flex; gap: 12px; font-size: 16px; }
-.verdict .chip-icon { margin-top: 3px; }
-.verdict.act { font-weight: 500; }
-.plainlist li { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 52px; padding: 8px 16px; }
-.plainlist b { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.goals li { padding-left: 46px; }
-.goals li::before { display: none; }
-.goals li::after { content: ""; position: absolute; left: 18px; top: calc(50% - 7px); width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid var(--hollow); background: var(--card); }
-.goals .past::after { background: var(--done); border-color: var(--done); }
-.goals li + li span::before { content: ""; position: absolute; left: 24px; bottom: calc(50% + 11px); width: 2px; height: calc(100% - 22px); border-radius: 1px; background: var(--press); }
-.goals .past + .past span::before { background: var(--done); }
-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15px; }
-th, td { padding: 11px 0 11px 6px; text-align: right; font-weight: 400; white-space: nowrap; }
-th:first-child { text-align: left; padding-left: 0; font-weight: 600; }
-thead th, thead th:first-child { font-size: 13px; font-weight: 500; color: var(--muted); padding-block: 12px 8px; }
+.k-dot::before { width: 5px; height: 5px; background: var(--avg); }
+.k-avg::before { width: 10px; height: 10px; background: var(--c); }
+.legend .k-way::before { width: 14px; height: 10px; border-radius: 3px; background: var(--fill-2); }
+.reading2 { font-weight: 700; color: var(--ink); }
+.plainlist { padding: 0 17px !important; }
+.plainlist li { position: relative; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 55px; }
+.plainlist li + li::before { left: 0; right: 0; }
+.plainlist b { white-space: nowrap; }
+.plainlist button { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 55px; }
+.plainlist button b { margin-left: auto; }
+.plainlist b { font: 700 15px/1.2 var(--round); }
+.plainlist .solid { width: 20px; height: 20px; color: var(--t); }
+.goals li { padding-left: 20px; }
+.goals li::after { content: ""; position: absolute; left: 0; top: 13px; bottom: 13px; width: 7px; border-radius: 2.5px; background: var(--bar); }
+.goals .past::after { background: var(--c); }
+.strong > div + div { margin-top: 16px; }
+.strong p { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; }
+.strong p span { color: var(--muted); font-weight: 700; }
+.strong .long { background: none; }
+table { width: 100%; border-collapse: collapse; font: 600 13.5px/1.4 var(--round); font-variant-numeric: tabular-nums; }
+th, td { padding: 12px 0 12px 5px; text-align: right; font-weight: 600; white-space: nowrap; }
+th:first-child { text-align: left; padding-left: 0; font-weight: 700; }
+thead th, thead th:first-child { font: 700 11px/1.3 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: var(--muted); padding-block: 13px 8px; }
 tbody tr { border-top: 1px solid var(--line); }
-.tablecard { padding: 0 16px 4px; }
+section > .tablecard { padding: 0 17px 4px; }
+.tablecard + .tablecard { margin-top: 10px; }
+
+/* one number over time */
+.deep { background: var(--under); }
+.stage { position: relative; padding: 10px 16px 20px; background: var(--bg); }
+.seg { display: flex; padding: 2px; border-radius: 16px; background: var(--card); }
+.chip { position: relative; flex: 1; min-height: 28px; border-radius: 14px; text-align: center; font-size: 12.5px; font-weight: 700; transition: background .2s; }
+.chip.on { background: var(--chip); }
+.chip::after { content: ""; position: absolute; inset: -9px 0; }        /* easier to hit than it looks */
+.above { position: relative; height: 88px; }
+.big { margin-top: 3px; }
+.reading { position: absolute; left: 0; bottom: 3px; padding: 5px 15px 6px 4px; border-radius: 10px; }
+.reading.on { padding-left: 15px; background: var(--card); }
+.what, .when { display: block; font-size: 12.75px; font-weight: 700; line-height: 1.3; color: var(--muted); white-space: nowrap; }
+.reading .what { text-transform: uppercase; }
+.reading .when { font-size: 15px; }
+.reading .num > b { font-size: 33px; line-height: 37px; }
+.reading .unit { font-size: 16.5px; margin-left: 7px; }
+.bigchart { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.bigchart .tick-y, .bigchart .tick-x { font-size: 12.75px; }
+.bigchart .gridline { stroke: var(--grid); }
+.cut { stroke: var(--cut); stroke-width: 1; stroke-dasharray: 2 2; }
+.cut.full { stroke-dasharray: none; stroke: var(--grid); }
+.column { fill: var(--c); }
+.spotdot { fill: var(--c); stroke: var(--bg); stroke-width: 4; paint-order: stroke; }
+.outline { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; margin: 22px 4px 0; padding: 8px 17px; border-radius: 26px; box-shadow: inset 0 0 0 1px var(--outline); font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.under { padding: 1px 0 20px; background: var(--under); }
+.under .card { background: var(--card-2); }
+.deep { --line: #3E3E41; --scrim: 28, 28, 30; --glass: #303033; --glass-on: #454549; }
+[data-look=light] .deep { --line: #E3E3E8; }
+.across { --top: calc(28px + 146px * (1 - var(--at))); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 183px; margin-top: 14px; padding-top: 28px; border-top: 1px solid var(--line); }
+.cols { grid-column: 2; display: flex; justify-content: space-between; padding-right: 8px; }
+.cols > span { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 15px; }
+.cols > span > span { height: 146px; display: flex; align-items: flex-end; }
+.cols i { width: 15px; border-radius: 2.5px 2.5px 0 0; background: var(--bar); }
+.cols b { font-size: 11.5px; line-height: 1; color: var(--muted); }
+.level { position: absolute; left: 0; right: 0; top: calc(var(--top) - 2px); height: 4.5px; border-radius: 2.5px; background: var(--c); }
+.words { position: absolute; left: 0; top: calc(var(--top) - 24px); }
+.words .num { margin-top: 15px; }
 
 /* smaller pages */
-.subhead { padding: 0 20px; }
-.back { display: flex; align-items: center; gap: 3px; min-height: 44px; margin-left: -7px; padding-right: 12px; font-weight: 500; font-size: 17px; color: var(--accent); }
-.back .icon { stroke-width: 2.3; }
+.top { display: block; height: 1px; margin-bottom: -1px; }
+.subhead { position: sticky; z-index: 5; top: 0; pointer-events: none; margin-top: calc(-1 * env(safe-area-inset-top)); padding: calc(1px + env(safe-area-inset-top)) 16px 11px; display: flex; align-items: center; min-height: calc(56px + env(safe-area-inset-top)); }
+.subhead .edge, .subhead h1 { transition: opacity .18s; }
+.subhead:not(.on) .edge, .subhead.on h1 { opacity: 0; }
+[data-look=light] .deep { --scrim: 242, 242, 247; --glass: #FFFFFF; --glass-on: #E6E6EB; }
+.subhead h1 { flex: 1; margin-right: 44px; font-size: 16.5px; line-height: 1.3; letter-spacing: 0; text-align: center; }
+.back { pointer-events: auto; width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; }
+.back .icon { margin-left: -2px; stroke-width: 2.8; }
+.back:active { opacity: .6; }
+.first { margin-top: 8px !important; }
 .form > * + * { margin-top: 18px; }
+.after { margin-top: 18px !important; }
+section > .card.form { padding: 17px; }
 .go.gap { margin-top: 16px; }
-.middle { text-align: center; }
-.state { display: flex; gap: 12px; }
-.state .hint { margin-top: 2px; }
-.fields { padding: 0 12px 0 16px; }
-.field { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; }
+.fields { padding: 0 12px 0 17px !important; }
+.field { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
 .field + .field { border-top: 1px solid var(--line); }
 .field > label:first-child { flex: 1; }
-.field .box.text, .field .box.text:focus { height: 60px; padding: 0; background: none; box-shadow: none; font-weight: 600; }
-.field .chips { flex: 0 1 226px; }
+.field .box.text, .field .box.text:focus { height: 58px; padding: 0; background: none; box-shadow: none; font-weight: 600; }
+.field .seg { flex: 0 1 226px; background: var(--fill); border-radius: 18px; }
+.field .chip { min-height: 32px; border-radius: 16px; }
 .field > span { white-space: nowrap; }
-.form .go + .hint { margin-top: 10px; }
-.chips { display: flex; gap: 3px; padding: 3px; border-radius: 13px; background: var(--fill); }
-.chip { flex: 1; min-height: 40px; border-radius: 11px; text-align: center; font-size: 15px; font-weight: 500; }
-.chip.on { background: var(--card); font-weight: 600; box-shadow: 0 1px 4px #10131826; }
-.theme { padding: 5px; }
-.theme .chips { padding: 0; background: none; }
-.theme .chip { min-height: 46px; border-radius: 17px; font-size: 16px; }
-.card.theme .chip.on { background: var(--main); color: var(--on-main); box-shadow: none; }
-.plainbtn { display: block; min-height: 48px; padding: 12px 4px; font-weight: 600; color: var(--accent); }
+.theme .seg { padding: 3px; border-radius: 26px; }
+.theme .chip { min-height: 46px; border-radius: 23px; font-size: 14.5px; }
+[data-look=light] .chip.on { box-shadow: 0 1px 5px #00000024; }
+[data-look=light] .seg { background: #E4E4EA; }
+.single { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.keyform { margin-top: 16px; }
+.keyform .box { padding: 0 14px; height: 50px; }
+.keyform .go { margin-top: 12px; }
+.keyform .go + .go { margin-top: 10px; }
+.plainbtn { display: block; min-height: 48px; padding: 12px 4px; font-weight: 700; color: var(--t-blue); }
 label.go { position: relative; overflow: hidden; }
 .file { position: absolute; left: 50%; top: 50%; width: 1px; height: 1px; opacity: 0; }
-.foot { padding: 28px 20px 0; font-size: 13px; color: var(--muted); text-align: center; }
-.cover { padding: 36px 24px 0; text-align: center; }
-.appicon { width: 84px; height: 84px; margin: 0 auto 18px; display: grid; place-items: center; border-radius: 20px; background: #122536; box-shadow: 0 12px 30px #12253640; }
-.mark { width: 54px; height: 29px; fill: #D4F867; }
+.foot { padding: 28px 20px 0; font-size: 12px; color: var(--muted); text-align: center; }
+.cover { padding: 36px 24px 8px; text-align: center; }
+.cover h1 { font-size: 30px; }
+.appicon { width: 84px; height: 84px; margin: 0 auto 18px; display: grid; place-items: center; border-radius: 20px; background: linear-gradient(120deg, #41488E, #6B4157 52%, #923816); }
+.mark { width: 54px; height: 29px; fill: #FFFFFF; }
 .cover .lead { margin-top: 6px; color: var(--muted); text-wrap: balance; }
-.steps { counter-reset: s; margin: 26px 16px 0; padding: 4px 16px; }
+.steps { counter-reset: s; margin-top: 16px; padding: 4px 17px; }
 .steps li { counter-increment: s; display: flex; gap: 14px; padding: 15px 0; }
 .steps li + li { border-top: 1px solid var(--line); }
-.steps li::before { content: counter(s); flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; font-size: 15px; font-weight: 700; color: var(--on-main); background: var(--main); }
+.steps li::before { content: counter(s); flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; font: 700 15px/1 var(--round); color: #FFFFFF; background: var(--blue); }
 .steps b { line-height: 1.3; }
-.steps p { color: var(--muted); font-size: 14px; margin-top: 3px; }
-.steps ~ .quiet { padding: 18px 24px 0; }
-.icon.inline { display: inline-block; width: 18px; height: 18px; vertical-align: -4px; color: var(--ink); }
-.scan { text-align: center; padding: 24px 16px 12px; }
+.steps p { color: var(--muted); font-size: 13px; margin-top: 3px; }
+.steps ~ .quiet { padding: 18px 28px 0; }
+.icon.inline { display: inline-block; width: 18px; height: 18px; vertical-align: -4px; color: var(--ink); stroke-width: 2; }
+.scan { text-align: center; padding: 24px 17px 12px; }
 .scan .plainbtn { margin: 10px auto 0; }
 .qr { display: block; width: 230px; height: 230px; margin: 0 auto 14px; background: #fff; border-radius: 14px; }
 
 /* the tabs float at the bottom and hide while the keyboard is open */
-nav { position: fixed; z-index: 6; left: 50%; bottom: max(12px, calc(env(safe-area-inset-bottom) - 6px)); transform: translateX(-50%); width: min(370px, calc(100% - 32px)); display: flex; gap: 2px; padding: 5px; border-radius: 32px; background: var(--float); box-shadow: var(--lift); }
-nav button { flex: 1; min-height: 52px; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; line-height: 1.2; font-weight: 500; color: var(--muted); }
-nav .icon { width: 24px; height: 24px; }
-nav .icon.more { stroke-width: 3.6; }
-nav .on { background: var(--float-on); color: var(--ink); font-weight: 600; }
-nav .on .icon { stroke-width: 2.3; }
-nav .on .icon.more { stroke-width: 4.2; }
+nav { position: fixed; z-index: 6; left: 50%; bottom: max(14px, calc(env(safe-area-inset-bottom) - 13px)); transform: translateX(-50%); width: min(420px, calc(100% - 42px)); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+nav::before { content: ""; position: fixed; z-index: -1; left: -50vw; right: -50vw; bottom: calc(-1 * max(14px, calc(env(safe-area-inset-bottom) - 13px))); height: calc(104px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(var(--scrim), .55) 45%, rgba(var(--scrim), .9)); pointer-events: none; }
+nav > div { flex: 0 1 292px; display: flex; padding: 4px; border-radius: 31px; }
+nav button { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 10px; line-height: 12px; font-weight: 700; }
+nav > div > button { flex: 1; height: 54px; border-radius: 27px; }
+nav > button { flex: none; width: 62px; height: 62px; border-radius: 50%; }
+nav .solid { width: 28px; height: 28px; }
+nav .s-more { stroke-width: 1; }
+nav .on { color: var(--tab); }
+nav > div > .on { background: var(--glass-on); }
+nav button:active { opacity: .6; }
 .typing nav { visibility: hidden; }
-#toast { position: fixed; z-index: 7; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px); width: min(370px, calc(100% - 32px)); display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 50px; padding: 6px 18px; border-radius: 16px; background: #1D2129; color: #fff; font-size: 15px; font-weight: 500; box-shadow: 0 10px 30px #10131840; opacity: 0; visibility: hidden; transition: opacity .18s, transform .18s, visibility .18s; }
+#toast { position: fixed; z-index: 7; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px); width: min(370px, calc(100% - 42px)); display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 50px; padding: 6px 20px; border-radius: 25px; background: #3A3A3CF0; color: #FFFFFF; font-size: 13.5px; font-weight: 600; box-shadow: 0 10px 30px #00000059; opacity: 0; visibility: hidden; transition: opacity .18s, transform .18s, visibility .18s; }
 #toast.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
-#toast button { color: #5FE39C; font-weight: 600; min-height: 44px; padding: 0 4px; }
-#warn { background: #B32D1A; color: #fff; font-weight: 600; padding: 12px 16px; }
-[data-look=dark] #toast { background: #30353E; }
-[data-look=dark] .chip.on { background: #3A3F48; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+#toast button { color: #5CBEFF; font-weight: 700; min-height: 44px; padding: 0 4px; }
+#warn { position: relative; z-index: 8; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; background: #B3261E; color: #FFFFFF; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 @media (max-width: 359px) {
-  section, .hero, .note, .lift { margin-left: 12px; margin-right: 12px; }
-  .top h1 { font-size: 28px; }
-  .sums { grid-template-columns: 92px minmax(0, 1fr); gap: 14px; }
-  .hero { padding: 16px 14px; }
-  .sum b { font-size: 25px; }
-  .foods li { padding-left: 12px; gap: 8px; }
+  h1 { font-size: 28px; }
+  .card { margin-left: 14px; margin-right: 14px; padding: 15px; }
+  button.card { width: calc(100% - 28px); }
+  section:not(.card) { margin-inline: 14px; }
+  .duo { gap: 0 10px; }
+  .num > b, .num .box, .grow::after { font-size: 24px; }
+  .foods li { padding-left: 13px; gap: 8px; }
   .tick { gap: 9px; }
-  .amt { min-width: 96px; padding-right: 10px; }
+  .amt { min-width: 94px; padding-right: 10px; }
   .grid { grid-template-columns: 28px minmax(0, 1fr) 72px 64px; gap: 8px 6px; }
   .prev { font-size: 14px; }
-  .tilerow { gap: 6px; }
-  .tile .box { font-size: 16px; }
-  .tilerow.five { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .field.wrap { flex-wrap: wrap; padding: 12px 0; }
-  .field .chips { flex: 1 0 100%; }
-  .strip { padding-inline: 4px; }
+  .field .seg { flex: 1 0 100%; }
+  nav { width: calc(100% - 24px); }
+  .across { grid-template-columns: minmax(0, 1fr) 150px; }
 }
 </style>
 </head>
@@ -407,7 +465,7 @@ nav .on .icon.more { stroke-width: 4.2; }
 <div id="toast" role="status"></div>
 <noscript>This page needs JavaScript.</noscript>
 <script>const DATA={"start":"2026-12-22","weeks":13,"easy":7,"lateHours":4,"protein":[140,135],"kcal":[2000,2100,100],"foods":[{"id":"whole-eggs","n":"Whole eggs","u":"piece","per":1,"p":6.3,"k":71.5,"q":2,"note":""},{"id":"egg-whites","n":"Egg whites","u":"piece","per":1,"p":3.6,"k":17,"q":3,"note":""},{"id":"chicken-breast","n":"Chicken breast","u":"g","per":100,"p":31,"k":165,"q":270,"note":"cooked"},{"id":"rice","n":"Rice","u":"g","per":100,"p":2.7,"k":130,"q":300,"note":"cooked"},{"id":"curry","n":"Curry","u":"bowl","per":1,"p":4,"k":215,"q":2,"note":""},{"id":"curd","n":"Curd","u":"g","per":100,"p":3.1,"k":60,"q":100,"note":""},{"id":"roasted-chana","n":"Roasted chana","u":"g","per":100,"p":21,"k":369,"q":50,"note":""},{"id":"guava","n":"Guava","u":"g","per":100,"p":2.55,"k":68,"q":200,"note":""},{"id":"almonds","n":"Almonds","u":"g","per":100,"p":21.2,"k":579,"q":15,"note":""},{"id":"flax-seeds","n":"Flax seeds","u":"g","per":100,"p":18.3,"k":534,"q":10,"note":""}],"extras":[{"id":"roti","n":"Roti","u":"piece","per":1,"p":4,"k":120,"note":"About 40 g each"},{"id":"oats","n":"Oats","u":"g","per":100,"p":13.2,"k":379,"note":"Weighed dry"},{"id":"fish","n":"Fish","u":"g","per":100,"p":24,"k":130,"note":"Weighed cooked, not fried"},{"id":"paneer","n":"Paneer","u":"g","per":100,"p":15.9,"k":299,"note":"Packs differ. Check yours."},{"id":"milk","n":"Milk","u":"ml","per":100,"p":3.2,"k":61,"note":"About 3% fat"},{"id":"banana","n":"Banana","u":"piece","per":1,"p":1.3,"k":105,"note":"Medium"},{"id":"apple","n":"Apple","u":"piece","per":1,"p":0.5,"k":95,"note":"Medium"},{"id":"peanuts","n":"Peanuts","u":"g","per":100,"p":25.8,"k":567,"note":""},{"id":"peanut-butter","n":"Peanut butter","u":"tbsp","per":1,"p":3.6,"k":96,"note":"16 g"},{"id":"brown-bread","n":"Brown bread","u":"slice","per":1,"p":3.5,"k":71,"note":"28 g slice"},{"id":"idli","n":"Idli","u":"piece","per":1,"p":2.4,"k":49,"note":"38 g each"},{"id":"plain-dosa","n":"Plain dosa","u":"piece","per":1,"p":4.6,"k":168,"note":"Medium, 80 g"},{"id":"tea-or-coffee","n":"Tea or coffee","u":"cup","per":1,"p":2,"k":75,"note":"150 ml with milk and sugar. Rough."},{"id":"chicken-biryani","n":"Chicken biryani","u":"g","per":100,"p":8.5,"k":163,"note":"Restaurant style. Rough."},{"id":"oil-or-ghee","n":"Oil or ghee","u":"tbsp","per":1,"p":0,"k":120,"note":"Extra, not in the curry above"},{"id":"sugar","n":"Sugar","u":"tsp","per":1,"p":0,"k":16,"note":""},{"id":"honey","n":"Honey","u":"tbsp","per":1,"p":0,"k":64,"note":""}],"workouts":[{"id":"lower","n":"Lower body","wd":2,"c":"#00695E","slots":[{"id":"lower.0","sets":3,"main":{"id":"barbell-back-squat","n":"Barbell back squat","lo":6,"hi":10,"side":"","w":"bar","kind":""},"alt":{"id":"smith-machine-squat","n":"Smith machine squat","lo":6,"hi":10,"side":"","w":"plates","kind":""}},{"id":"lower.1","sets":3,"main":{"id":"romanian-deadlift","n":"Romanian deadlift","lo":8,"hi":10,"side":"","w":"bar","kind":""},"alt":{"id":"dumbbell-romanian-deadlift","n":"Dumbbell Romanian deadlift","lo":8,"hi":10,"side":"","w":"db","kind":""}},{"id":"lower.2","sets":2,"main":{"id":"leg-extension","n":"Leg extension","lo":10,"hi":15,"side":"","w":"machine","kind":""},"alt":{"id":"bulgarian-split-squat","n":"Bulgarian split squat","lo":8,"hi":12,"side":"per leg","w":"body","kind":"body"}},{"id":"lower.3","sets":2,"main":{"id":"seated-leg-curl","n":"Seated leg curl","lo":10,"hi":15,"side":"","w":"machine","kind":""},"alt":{"id":"lying-leg-curl","n":"Lying leg curl","lo":10,"hi":15,"side":"","w":"machine","kind":""}},{"id":"lower.4","sets":3,"main":{"id":"standing-calf-raise","n":"Standing calf raise","lo":12,"hi":20,"side":"","w":"machine","kind":""},"alt":{"id":"seated-calf-raise","n":"Seated calf raise","lo":12,"hi":20,"side":"","w":"plates","kind":""}},{"id":"lower.5","sets":2,"main":{"id":"cable-crunch","n":"Cable crunch","lo":10,"hi":15,"side":"","w":"machine","kind":""},"alt":{"id":"machine-crunch","n":"Machine crunch","lo":10,"hi":15,"side":"","w":"machine","kind":""}}],"cardio":false},{"id":"pull","n":"Pull + intervals","wd":4,"c":"#5836AC","slots":[{"id":"pull.0","sets":3,"main":{"id":"assisted-pull-up","n":"Assisted pull-up","lo":6,"hi":10,"side":"","w":"help","kind":"help"},"alt":{"id":"lat-pulldown","n":"Lat pulldown","lo":8,"hi":12,"side":"","w":"machine","kind":""}},{"id":"pull.1","sets":3,"main":{"id":"seated-cable-row","n":"Seated cable row","lo":8,"hi":12,"side":"","w":"machine","kind":""},"alt":{"id":"one-arm-dumbbell-row","n":"One-arm dumbbell row","lo":8,"hi":12,"side":"each side","w":"db","kind":""}},{"id":"pull.2","sets":3,"main":{"id":"rope-face-pull","n":"Rope face pull","lo":12,"hi":15,"side":"","w":"machine","kind":""},"alt":{"id":"reverse-machine-fly","n":"Reverse machine fly","lo":12,"hi":15,"side":"","w":"machine","kind":""}},{"id":"pull.3","sets":2,"main":{"id":"incline-dumbbell-curl","n":"Incline dumbbell curl","lo":10,"hi":15,"side":"","w":"db","kind":""},"alt":{"id":"dumbbell-preacher-curl","n":"Dumbbell preacher curl","lo":10,"hi":15,"side":"","w":"db","kind":""}},{"id":"pull.4","sets":2,"main":{"id":"hammer-curl","n":"Hammer curl","lo":10,"hi":15,"side":"","w":"db","kind":""},"alt":{"id":"dumbbell-curl","n":"Dumbbell curl","lo":10,"hi":15,"side":"","w":"db","kind":""}}],"cardio":true},{"id":"push","n":"Push","wd":5,"c":"#AC391B","slots":[{"id":"push.0","sets":3,"main":{"id":"incline-dumbbell-press","n":"Incline dumbbell press","lo":8,"hi":12,"side":"","w":"db","kind":""},"alt":{"id":"incline-barbell-press","n":"Incline barbell press","lo":8,"hi":12,"side":"","w":"bar","kind":""}},{"id":"push.1","sets":2,"main":{"id":"dumbbell-shoulder-press","n":"Dumbbell shoulder press","lo":8,"hi":12,"side":"","w":"db","kind":""},"alt":{"id":"machine-shoulder-press","n":"Machine shoulder press","lo":8,"hi":12,"side":"","w":"machine","kind":""}},{"id":"push.2","sets":3,"main":{"id":"pec-deck-fly","n":"Pec deck fly","lo":10,"hi":15,"side":"","w":"machine","kind":""},"alt":{"id":"seated-cable-fly","n":"Seated cable fly","lo":10,"hi":15,"side":"","w":"machine","kind":""}},{"id":"push.3","sets":3,"main":{"id":"dumbbell-lateral-raise","n":"Dumbbell lateral raise","lo":12,"hi":15,"side":"","w":"db","kind":""},"alt":{"id":"cable-lateral-raise","n":"Cable lateral raise","lo":12,"hi":15,"side":"each side","w":"machine","kind":""}},{"id":"push.4","sets":3,"main":{"id":"overhead-cable-extension","n":"Overhead cable extension","lo":10,"hi":15,"side":"","w":"machine","kind":""},"alt":{"id":"overhead-triceps-machine","n":"Overhead triceps machine","lo":10,"hi":15,"side":"","w":"machine","kind":""}}],"cardio":false},{"id":"legs","n":"Legs","wd":6,"c":"#006052","slots":[{"id":"legs.0","sets":3,"main":{"id":"leg-press","n":"Leg press","lo":10,"hi":12,"side":"","w":"plates","kind":""},"alt":{"id":"hack-squat-machine","n":"Hack squat machine","lo":10,"hi":12,"side":"","w":"plates","kind":""}},{"id":"legs.1","sets":3,"main":{"id":"barbell-hip-thrust","n":"Barbell hip thrust","lo":8,"hi":12,"side":"","w":"bar","kind":""},"alt":{"id":"hip-thrust-machine","n":"Hip thrust machine","lo":8,"hi":12,"side":"","w":"plates","kind":""}},{"id":"legs.2","sets":3,"main":{"id":"lying-leg-curl","n":"Lying leg curl","lo":10,"hi":15,"side":"","w":"machine","kind":""},"alt":{"id":"seated-leg-curl","n":"Seated leg curl","lo":10,"hi":15,"side":"","w":"machine","kind":""}},{"id":"legs.3","sets":2,"main":{"id":"bulgarian-split-squat","n":"Bulgarian split squat","lo":8,"hi":12,"side":"per leg","w":"body","kind":"body"},"alt":{"id":"leg-extension","n":"Leg extension","lo":10,"hi":15,"side":"","w":"machine","kind":""}},{"id":"legs.4","sets":3,"main":{"id":"seated-calf-raise","n":"Seated calf raise","lo":12,"hi":20,"side":"","w":"plates","kind":""},"alt":{"id":"standing-calf-raise","n":"Standing calf raise","lo":12,"hi":20,"side":"","w":"machine","kind":""}},{"id":"legs.5","sets":2,"main":{"id":"hanging-knee-raise","n":"Hanging knee raise","lo":8,"hi":15,"side":"","w":"body","kind":"body"},"alt":{"id":"floor-crunch","n":"Floor crunch","lo":8,"hi":15,"side":"","w":"body","kind":"body"}}],"cardio":false},{"id":"upper","n":"Upper body","wd":1,"c":"#2346BC","slots":[{"id":"upper.0","sets":3,"main":{"id":"barbell-bench-press","n":"Barbell bench press","lo":6,"hi":10,"side":"","w":"bar","kind":""},"alt":{"id":"dumbbell-bench-press","n":"Dumbbell bench press","lo":6,"hi":10,"side":"","w":"db","kind":""}},{"id":"upper.1","sets":3,"main":{"id":"v-grip-machine-row","n":"V-grip machine row","lo":8,"hi":12,"side":"","w":"machine","kind":""},"alt":{"id":"chest-supported-dumbbell-row","n":"Chest-supported dumbbell row","lo":8,"hi":12,"side":"","w":"db","kind":""}},{"id":"upper.2","sets":3,"main":{"id":"lat-pulldown","n":"Lat pulldown","lo":8,"hi":12,"side":"","w":"machine","kind":""},"alt":{"id":"assisted-pull-up","n":"Assisted pull-up","lo":8,"hi":12,"side":"","w":"help","kind":"help"}},{"id":"upper.3","sets":3,"main":{"id":"dumbbell-lateral-raise","n":"Dumbbell lateral raise","lo":12,"hi":15,"side":"","w":"db","kind":""},"alt":{"id":"cable-lateral-raise","n":"Cable lateral raise","lo":12,"hi":15,"side":"each side","w":"machine","kind":""}},{"id":"upper.4","sets":2,"main":{"id":"dumbbell-preacher-curl","n":"Dumbbell preacher curl","lo":10,"hi":15,"side":"","w":"db","kind":""},"alt":{"id":"dumbbell-curl","n":"Dumbbell curl","lo":10,"hi":15,"side":"","w":"db","kind":""}},{"id":"upper.5","sets":2,"main":{"id":"rope-pushdown","n":"Rope pushdown","lo":10,"hi":15,"side":"","w":"machine","kind":""},"alt":{"id":"straight-bar-pushdown","n":"Straight-bar pushdown","lo":10,"hi":15,"side":"","w":"machine","kind":""}}],"cardio":false}],"walkDay":3,"restColour":"#45596A","rounds":8,"firstRounds":5,"mainLifts":["lower.0","lower.1","upper.0","upper.1","upper.2","legs.1"],"checks":[4,7,10,13],"minWeigh":3,"fast":0.9,"slow":0.3,"lose":[0.5,0.6],"photoDays":[1,31,61,91],"url":"https://bhanutejabeeram.github.io/daily-log/","qr":"M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM17 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM33 4h1v1h-1zM34 4h1v1h-1zM35 4h1v1h-1zM36 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM21 5h1v1h-1zM26 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM33 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM24 7h1v1h-1zM25 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM30 7h1v1h-1zM32 7h1v1h-1zM33 7h1v1h-1zM34 7h1v1h-1zM36 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM25 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1zM34 8h1v1h-1zM36 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM24 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM30 9h1v1h-1zM36 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM33 10h1v1h-1zM34 10h1v1h-1zM35 10h1v1h-1zM36 10h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM19 11h1v1h-1zM25 11h1v1h-1zM27 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM24 12h1v1h-1zM26 12h1v1h-1zM27 12h1v1h-1zM30 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM33 12h1v1h-1zM34 12h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM27 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM33 13h1v1h-1zM34 13h1v1h-1zM36 13h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM28 14h1v1h-1zM30 14h1v1h-1zM32 14h1v1h-1zM34 14h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM29 15h1v1h-1zM32 15h1v1h-1zM33 15h1v1h-1zM34 15h1v1h-1zM35 15h1v1h-1zM36 15h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM22 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM32 16h1v1h-1zM33 16h1v1h-1zM35 16h1v1h-1zM36 16h1v1h-1zM4 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM28 17h1v1h-1zM30 17h1v1h-1zM33 17h1v1h-1zM35 17h1v1h-1zM36 17h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM15 18h1v1h-1zM18 18h1v1h-1zM23 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM29 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM33 18h1v1h-1zM35 18h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM29 19h1v1h-1zM30 19h1v1h-1zM32 19h1v1h-1zM33 19h1v1h-1zM34 19h1v1h-1zM4 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM32 20h1v1h-1zM36 20h1v1h-1zM7 21h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM13 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM27 21h1v1h-1zM30 21h1v1h-1zM31 21h1v1h-1zM33 21h1v1h-1zM34 21h1v1h-1zM36 21h1v1h-1zM5 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM29 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM34 22h1v1h-1zM35 22h1v1h-1zM4 23h1v1h-1zM6 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM31 23h1v1h-1zM32 23h1v1h-1zM33 23h1v1h-1zM34 23h1v1h-1zM35 23h1v1h-1zM5 24h1v1h-1zM7 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM31 24h1v1h-1zM32 24h1v1h-1zM33 24h1v1h-1zM36 24h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM7 25h1v1h-1zM9 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM19 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM27 25h1v1h-1zM30 25h1v1h-1zM33 25h1v1h-1zM34 25h1v1h-1zM36 25h1v1h-1zM4 26h1v1h-1zM7 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM13 26h1v1h-1zM15 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM24 26h1v1h-1zM34 26h1v1h-1zM35 26h1v1h-1zM4 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM19 27h1v1h-1zM22 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM30 27h1v1h-1zM31 27h1v1h-1zM32 27h1v1h-1zM33 27h1v1h-1zM34 27h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM35 28h1v1h-1zM36 28h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM25 29h1v1h-1zM28 29h1v1h-1zM32 29h1v1h-1zM34 29h1v1h-1zM36 29h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM20 30h1v1h-1zM22 30h1v1h-1zM25 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM34 30h1v1h-1zM35 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM15 31h1v1h-1zM16 31h1v1h-1zM19 31h1v1h-1zM23 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM27 31h1v1h-1zM28 31h1v1h-1zM32 31h1v1h-1zM33 31h1v1h-1zM34 31h1v1h-1zM36 31h1v1h-1zM4 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM14 32h1v1h-1zM16 32h1v1h-1zM17 32h1v1h-1zM18 32h1v1h-1zM22 32h1v1h-1zM25 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM30 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1zM33 32h1v1h-1zM35 32h1v1h-1zM36 32h1v1h-1zM4 33h1v1h-1zM6 33h1v1h-1zM7 33h1v1h-1zM8 33h1v1h-1zM10 33h1v1h-1zM12 33h1v1h-1zM13 33h1v1h-1zM14 33h1v1h-1zM17 33h1v1h-1zM19 33h1v1h-1zM20 33h1v1h-1zM24 33h1v1h-1zM25 33h1v1h-1zM26 33h1v1h-1zM28 33h1v1h-1zM29 33h1v1h-1zM32 33h1v1h-1zM34 33h1v1h-1zM36 33h1v1h-1zM4 34h1v1h-1zM6 34h1v1h-1zM7 34h1v1h-1zM8 34h1v1h-1zM10 34h1v1h-1zM12 34h1v1h-1zM14 34h1v1h-1zM17 34h1v1h-1zM21 34h1v1h-1zM23 34h1v1h-1zM25 34h1v1h-1zM30 34h1v1h-1zM31 34h1v1h-1zM33 34h1v1h-1zM34 34h1v1h-1zM4 35h1v1h-1zM10 35h1v1h-1zM16 35h1v1h-1zM20 35h1v1h-1zM23 35h1v1h-1zM24 35h1v1h-1zM25 35h1v1h-1zM26 35h1v1h-1zM29 35h1v1h-1zM30 35h1v1h-1zM32 35h1v1h-1zM33 35h1v1h-1zM34 35h1v1h-1zM4 36h1v1h-1zM5 36h1v1h-1zM6 36h1v1h-1zM7 36h1v1h-1zM8 36h1v1h-1zM9 36h1v1h-1zM10 36h1v1h-1zM12 36h1v1h-1zM13 36h1v1h-1zM15 36h1v1h-1zM16 36h1v1h-1zM17 36h1v1h-1zM21 36h1v1h-1zM23 36h1v1h-1zM26 36h1v1h-1zM27 36h1v1h-1zM28 36h1v1h-1zM31 36h1v1h-1zM35 36h1v1h-1z","qrSize":41};
-const VERSION="1a58a5f8a5";
+const VERSION="00f4e86a60";
 /* The rules of the log. Nothing here touches the page, so tests can run it on its own. */
 const makeEngine = (D) => {
   'use strict';
@@ -709,12 +767,161 @@ const makeEngine = (D) => {
 };
 if (typeof module !== 'undefined') module.exports = makeEngine;
 
-/* The pages of the app. No libraries. Nothing typed here is ever sent anywhere. */
+/* The copy online. The whole log is one file in a private GitHub store of the owner; only the key typed on this phone opens it.
+   Nothing here touches the page, so tests can run it on its own. */
+const makeCloud = (o) => {      // o: url, repo, read, write, drop, empty, clean, log, use, broken, told, now
+  'use strict';
+  const KEY = 'daily-log:key';        // the key, typed or pasted once
+  // What is online as far as this phone knows: the copy (base) and its number (sha), when the two were last the same (at),
+  // when this phone saved last (put), the numbers before that (past), and copies that were sent but got no answer (sent)
+  const MEMO = 'daily-log:online';
+  const key = () => o.read(KEY) || '';
+  const memo = () => { try { return JSON.parse(o.read(MEMO)) || {}; } catch (e) { return {}; } };
+  const note = (m) => o.write(MEMO, JSON.stringify(m));
+  const tidy = (log) => o.clean(JSON.parse(JSON.stringify(log)));
+  const text = (log) => JSON.stringify(tidy(log));
+  const count = (log) => Object.keys(log.days).length;
+  const blank = (log) => !count(log) && !log.own.length && !log.plans.length && log.start == null;
+
+  // ---- joining two logs: "was" is the last copy both sides knew, "sent" are copies of this phone that may have arrived
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const isMap = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const isList = (v) => Array.isArray(v) && v.every((x) => x && x.id);      // foods: one line for each id
+  const none = (v) => (isList(v) ? [] : isMap(v) && !v.id && !v.x ? {} : undefined);       // a day, its foods or its lifts that are gone count as empty
+  const join = (was, here, there, sent = []) => {
+    if (sent.some((s) => same(there, s))) return here;      // what is there came from here, and here it is newer
+    if (same(here, was) && sent.every((s) => same(s, was))) return there;      // nothing changed here
+    if (same(there, was)) return here;      // nothing changed there
+    const a = here === undefined ? none(there) : here, b = there === undefined ? none(here) : there;
+    if (isMap(a) && isMap(b)) {
+      const out = {};
+      for (const k of new Set(Object.keys(b).concat(Object.keys(a)))) {
+        const v = join(isMap(was) ? was[k] : undefined, a[k], b[k], sent.map((s) => (isMap(s) ? s[k] : undefined)));
+        if (v !== undefined) out[k] = v;
+      }
+      return out;
+    }
+    if (isList(a) && isList(b)) {
+      const by = (list) => Object.fromEntries((isList(list) ? list : []).map((x) => ['+' + x.id, x]));
+      return Object.values(join(by(was), by(a), by(b), sent.map(by)));
+    }
+    return here === undefined ? there : here;      // both changed the same number: this phone wins, but nothing is lost because the other side removed it
+  };
+
+  // ---- the file online
+  const b64 = (t) => { const b = new TextEncoder().encode(t); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
+  const unb64 = (t) => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
+  const fault = (kind) => Object.assign(new Error(kind), { kind });
+  const ask = async (url, method, body, accept) => {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 20000);
+    try {
+      const r = await fetch(url, { method, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: stop.signal, body: body && JSON.stringify(body),
+        headers: Object.assign({ Authorization: 'Bearer ' + key(), Accept: accept || 'application/vnd.github+json' }, body ? { 'Content-Type': 'application/json' } : {}) });
+      return { status: r.status, ok: r.ok, wait: r.headers.get('retry-after') || r.headers.get('x-ratelimit-remaining') === '0', text: await r.text() };
+    } catch (e) { throw fault('offline'); } finally { clearTimeout(timer); }
+  };
+  const get = async (...args) => {
+    const r = await ask(...args);
+    if (r.status === 401) throw fault('key');
+    if (r.status === 429 || r.status >= 500 || (r.status === 403 && r.wait)) throw fault('later');
+    if (r.status === 403) throw fault('store');
+    return r;
+  };
+  const pull = async () => {
+    const at = o.url + '?ref=main';
+    const r = await get(at, 'GET');
+    if (r.status === 404) {                 // no file yet, or a key that cannot see the store at all
+      if ((await get(o.repo, 'GET')).ok) return { sha: null, log: null };
+      throw fault('store');
+    }
+    if (!r.ok) throw fault('later');
+    const f = JSON.parse(r.text);
+    const t = f.content ? unb64(f.content) : (await get(at, 'GET', null, 'application/vnd.github.raw+json')).text;     // over 1 MB it comes separately
+    try { return { sha: f.sha, log: o.clean(JSON.parse(t)) }; } catch (e) { throw fault('file'); }
+  };
+  const push = async (t, sha) => {
+    const r = await get(o.url, 'PUT', Object.assign({ message: 'Log ' + new Date(o.now()).toISOString().slice(0, 16).replace('T', ' '), content: b64(t), branch: 'main' }, sha ? { sha } : {}));
+    if (r.status === 409 || r.status === 422) return null;      // it changed in between: read it again first
+    if (r.status === 404) throw fault('store');
+    if (!r.ok) throw fault('later');
+    return JSON.parse(r.text).content.sha;
+  };
+
+  const work = async (look) => {
+    for (let i = 0; i < 5; i++) {
+      if (look || !memo().sha || memo().sent) {      // always read before the first write, and when the last one got no answer
+        const there = await pull();
+        const here = tidy(o.log());         // as it is now, also what was typed in the meantime
+        const m = memo();
+        // Right after a save GitHub can still hand out the copy before it: that is no news
+        const older = there.sha !== m.sha && (m.past || []).includes(there.sha) && o.now() - m.put < 3e5;
+        if (!there.log) note({});
+        else if (!older) {
+          const sent = (m.sent || []).map((s) => JSON.parse(s));
+          let was = m.base ? JSON.parse(m.base) : o.empty();
+          if (count(was) && !count(here)) { was = o.empty(); sent.length = 0; }        // an emptied phone never empties the copy
+          const both = tidy(join(was, here, there.log, sent));
+          if (text(both) !== text(here)) o.use(both, !count(here));
+          note({ ...m, sha: there.sha, base: text(there.log), sent: there.sha === m.sha ? m.sent : undefined });
+        }
+      }
+      const m = memo();
+      const t = text(o.log());
+      if (t === m.base || blank(o.log())) { note({ ...m, at: o.now() }); return; }
+      note({ ...m, sent: (m.sent || []).filter((s) => s !== t).slice(-3).concat(t) });
+      const sha = await push(t, m.sha);
+      if (sha) { note({ sha, base: t, at: o.now(), put: o.now(), past: [m.sha].concat(m.past || []).filter(Boolean).slice(0, 20) }); return; }
+      note(m);                              // refused, so it did not arrive
+      look = true;
+    }
+    throw fault('later');
+  };
+
+  let busy = null, again = null, timer = 0, trouble = null;
+  const dirty = () => { const l = o.log(); return !blank(l) && text(l) !== memo().base; };
+  const run = (look) => {
+    clearTimeout(timer);
+    if (!key() || o.broken()) return Promise.resolve();
+    if (busy) { again = again || !!look; return busy; }
+    busy = work(look).then(() => { trouble = null; }, (e) => { trouble = e.kind || 'later'; }).then(() => {
+      busy = null;
+      const next = again;
+      again = null;
+      o.told();
+      if (['offline', 'later'].includes(trouble)) timer = setTimeout(() => run(true), 60000);
+      else if (!trouble && (next || dirty())) soon();
+    });
+    o.told();
+    return busy;
+  };
+  const soon = () => { if (!key()) return; clearTimeout(timer); timer = setTimeout(() => run(false), 2500); };
+  const read = (t) => { const m = String(t || '').trim().match(/(?:#key=)?([A-Za-z0-9_]{20,255})\s*$/); return m ? m[1] : ''; };      // the key itself or the whole private link
+  return { key, run, soon, join, read, dirty,
+    status: () => ({ on: !!key(), busy: !!busy, trouble, at: memo().at || null }),
+    // A new key counts only when it opens the store. Gives back what is wrong, or null.
+    connect: async (t) => {
+      const k = read(t);
+      if (!k) return 'typo';
+      while (busy) await busy;
+      const before = key(), why = trouble;
+      o.write(KEY, k);
+      await run(true);
+      const wrong = trouble;
+      if (['key', 'store'].includes(wrong)) { if (before) o.write(KEY, before); else o.drop(KEY); trouble = before ? why : null; o.told(); }
+      return wrong;
+    } };
+};
+if (typeof module !== 'undefined') module.exports = makeCloud;
+
+/* The pages of the app. No libraries. The log is kept on this phone and, with the owner's key, in their own private store online. */
 const E = makeEngine(DATA);
 const KEY = 'daily-log:v1';                  // the log
 const KEY_OLD = 'daily-log:before-restore';  // the log as it was before the last restore
-const KEY_UI = 'daily-log:page';             // where you were, for when the phone closes the app
+const KEY_UI = 'daily-log:place';            // where you were, for when the phone closes the app
 const KEY_HERE = 'daily-log:here';           // "use it on this computer"
+const KEY_SEEN = 'daily-log:version';        // the version that was open last
+const KEY_FORCED = 'daily-log:forced';       // the version that had to be fetched by force
 const WEEKDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const $ = (id) => document.getElementById(id);
@@ -724,6 +931,7 @@ let broken = null;      // text we could not read: never written over
 let saveFailed = false;
 const read = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
 const write = (key, text) => { try { localStorage.setItem(key, text); return true; } catch (e) { return false; } };
+const drop = (key) => { try { localStorage.removeItem(key); } catch (e) { /* nothing to remove */ } };
 const load = () => {
   const text = read(KEY);
   if (text == null) return E.empty();
@@ -735,6 +943,7 @@ const save = () => {
   if (broken) return;
   const failed = !write(KEY, JSON.stringify(S));
   if (failed !== saveFailed) { saveFailed = failed; warn(); }
+  cloud.soon();
 };
 
 // ---------------------------------------------------------------- small helpers
@@ -755,12 +964,7 @@ const fill = (el, props, kids) => {
 const h = (tag, props, ...kids) => fill(document.createElement(tag), props, kids);
 const g = (tag, props, ...kids) => fill(document.createElementNS('http://www.w3.org/2000/svg', tag), props, kids);
 const icon = (path, extra) => g('svg', { viewBox: '0 0 24 24', class: 'icon ' + (extra || ''), 'aria-hidden': 'true' }, g('path', { d: path }));
-const ICON = {
-  food: 'M4.8 3.2v5.3a3 3 0 0 0 6 0V3.2M7.8 3.2v17.6M18.6 20.8v-7.3h-3.4V8.6c0-3.2 1.5-5.4 3.4-5.4z',
-  workout: 'M3 9.5v5M6.5 6v12M17.5 6v12M21 9.5v5M6.5 12h11',
-  progress: 'M4 20h16M5 15.5l4.5-5 3.5 3L19.5 6',
-  more: 'M5.5 12h.01M12 12h.01M18.5 12h.01',
-  check: 'M5 12.5l4.5 4.5L19 7.5',
+const ICON = {           // thin ones, drawn with a line
   back: 'M14.5 5.5L8 12l6.5 6.5',
   next: 'M9.5 5.5L16 12l-6.5 6.5',
   plus: 'M12 5v14M5 12h14',
@@ -769,52 +973,59 @@ const ICON = {
   share: 'M12 14V3.5M8.5 6.5L12 3l3.5 3.5M7.5 10.5H6v10h12v-10h-1.5',
   up: 'M12 19V5.5M6 11l6-6 6 6',
   choose: 'M8 9.5l4-4 4 4M8 14.5l4 4 4-4',
-  wt: 'M6.5 3.5h11a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3zM7.5 11a4.6 4.6 0 0 1 9 0zM12 11l1.3-2.4',
-  sleep: 'M20 14.3A8.2 8.2 0 1 1 9.7 4a6.5 6.5 0 0 0 10.3 10.3z',
-  steps: 'M8.3 3.8c1.8 0 2.7 2 2.7 4.4 0 1.6-.6 2.7-.8 4.2H6.7c-.2-1.5-1-2.6-1-4.5 0-2.2.9-4.1 2.6-4.1zM6.9 15.2h3.2v.9a1.6 1.6 0 0 1-3.2 0zM15.8 7.4c1.7 0 2.6 1.9 2.6 4.1 0 1.9-.8 3-1 4.5h-3.5c-.2-1.5-.8-2.6-.8-4.2 0-2.4.9-4.4 2.7-4.4zM14 18.8h3.2v.7a1.6 1.6 0 0 1-3.2 0z',
-  water: 'M12 3.2s6.3 6.6 6.3 11.2a6.3 6.3 0 0 1-12.6 0C5.7 9.8 12 3.2 12 3.2z',
-  waist: 'M4 8h16a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 20 16H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 8zM7 8v3.2M12 8v4.4M17 8v3.2',
-  save: 'M12 3.5V15M7.5 10.8L12 15l4.5-4.2M4.5 15.5v2.8a2.2 2.2 0 0 0 2.2 2.2h10.6a2.2 2.2 0 0 0 2.2-2.2v-2.8',
-  day: 'M6 5.5h12a2.5 2.5 0 0 1 2.5 2.5v9.5A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5V8A2.5 2.5 0 0 1 6 5.5zM3.5 10.2h17M8 3.5v3.7M16 3.5v3.7',
-  alert: 'M12 7.5v5.2M12 16.2h.01M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z',
 };
+const SOLID = {          // full ones, in the colour of their subject
+  summary: 'M12 20.8C5.6 16.5 2.4 12.900 2.400 9c0-3 2.200-5.200 5-5.200 1.900 0 3.600 1 4.600 2.700 1-1.700 2.700-2.700 4.600-2.700 2.800 0 5 2.200 5 5.200 0 3.900-3.200 7.500-9.600 11.800z',
+  food: 'M4.600 2.800h1.500v5.400h1.200V2.800h1.600v5.400h1.200V2.800h1.500v5.900a3.500 3.500 0 0 1-2.200 3.200v8.300a1.300 1.300 0 0 1-2.600 0v-8.300a3.500 3.500 0 0 1-2.200-3.200zM18.700 2.800v17.400a1.300 1.300 0 0 1-2.600 0v-6.300h-1.900V8.300c0-3.300 1.700-5.300 4.500-5.500z',
+  workout: 'M2.800 9.600h1.400v4.800H2.800zM5.800 6.400h2.800v11.200H5.800zM8.600 11h6.800v2H8.600zM15.400 6.400h2.800v11.200h-2.800zM19.800 9.600h1.400v4.800h-1.400z',
+  progress: 'M4 13.500h3v6.500H4zM10.500 9h3v11h-3zM17 4h3v16h-3z',
+  more: 'M5.500 10.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zM12 10.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zM18.500 10.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z',
+  steps: 'M12.700 2.300c.5 3-.7 4.700-2.300 6.400-.4-1-.9-1.700-1.800-2.300-2.400 2.200-4 4.800-4 7.900 0 4.300 3.100 7.400 7.400 7.400s7.400-3.100 7.400-7.400c0-5-3.300-8.500-6.700-12zM12.100 19.200c-1.900 0-3.200-1.300-3.200-3 0-1.900 1.500-2.800 2.800-4.500 1.900 1.200 3.500 2.600 3.500 4.500 0 1.700-1.200 3-3.100 3z',
+  sleep: 'M3.200 11V6.800A2.300 2.300 0 0 1 5.500 4.500h13a2.300 2.300 0 0 1 2.300 2.300V11h-1.900V9.900a1.500 1.500 0 0 0-1.500-1.500h-3a1.500 1.500 0 0 0-1.500 1.500V11h-1.800V9.900a1.500 1.500 0 0 0-1.500-1.500h-3a1.500 1.500 0 0 0-1.500 1.500V11zM4 12.400h16a2 2 0 0 1 2 2v5.100h-2.200v-1.900H4.200v1.900H2v-5.100a2 2 0 0 1 2-2z',
+  water: 'M12 2.400s6.900 7.200 6.900 12.300a6.900 6.900 0 0 1-13.800 0C5.100 9.600 12 2.400 12 2.400z',
+  wt: 'M6.800 3h10.400A3.800 3.800 0 0 1 21 6.800v10.400a3.800 3.800 0 0 1-3.800 3.800H6.800A3.800 3.800 0 0 1 3 17.200V6.800A3.800 3.800 0 0 1 6.800 3zM6.700 11.600h4.500l1.400-3.500 1.200.5-1.200 3h4.700a5.300 5.300 0 0 0-10.600 0z',
+  waist: 'M4 7.500h16A2 2 0 0 1 22 9.500v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2zM5.700 7.500v3.500h1.300V7.500zM9.500 7.500v5h1.300v-5zM13.300 7.500v3.500h1.300V7.500zM17.100 7.500v5h1.300v-5z',
+  cloud: 'M7 19.500a5 5 0 0 1-.6-10 6 6 0 0 1 11.700 1.600 4.300 4.300 0 0 1-.5 8.400z',
+  photo: 'M9.300 4.300h5.400l1.500 2.300h2.300A2.700 2.700 0 0 1 21.200 9.300v7.900a2.700 2.700 0 0 1-2.700 2.700h-13a2.700 2.700 0 0 1-2.700-2.700V9.300a2.700 2.700 0 0 1 2.700-2.700h2.300zM12 8.900a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zM12 11a2.100 2.100 0 1 1 0 4.200 2.100 2.100 0 0 1 0-4.200z',
+  day: 'M6.600 3h2v1.800h6.800V3h2v1.800h.8A2.800 2.800 0 0 1 21 7.600v9.900a2.800 2.800 0 0 1-2.800 2.800H5.800A2.800 2.800 0 0 1 3 17.500V7.600a2.800 2.800 0 0 1 2.800-2.800h.8zM5 10v7.300a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10z',
+  alert: 'M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zM10.900 6.800h2.200v6.700h-2.200zM12 15a1.300 1.300 0 1 1 0 2.600 1.300 1.300 0 0 1 0-2.600z',
+};
+const sign = (name) => g('svg', { viewBox: '0 0 24 24', class: 'solid s-' + name, 'aria-hidden': 'true' }, g('path', { d: SOLID[name], 'fill-rule': 'evenodd' }));
 const comma = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const one = (n) => (Math.round(n * 10 + 1e-9) / 10).toFixed(1);
 const signed = (n) => (Math.abs(n) < 0.05 ? '0' : (n > 0 ? '+' : '−') + one(Math.abs(n)));
-const parts = (day) => ({ wd: WEEKDAY[E.weekday(day)], d: Number(day.slice(8)), m: MONTH[Number(day.slice(5, 7)) - 1] });
+const parts = (day) => ({ wd: WEEKDAY[E.weekday(day)], d: Number(day.slice(8)), m: MONTH[Number(day.slice(5, 7)) - 1], y: day.slice(0, 4) });
 const longDate = (day) => { const p = parts(day); return `${p.wd} ${p.d} ${p.m}`; };
+const titleDate = (day) => { const p = parts(day); return `${p.wd} ${p.d} ${p.m.slice(0, 3)}`; };
 const shortDate = (day) => { const p = parts(day); return `${p.wd.slice(0, 3)} ${p.d} ${p.m.slice(0, 3)}`; };
 const dayMonth = (day) => { const p = parts(day); return `${p.d} ${p.m.slice(0, 3)}`; };
+const fromTo = (a, b) => { const p = parts(a), q = parts(b); return a === b ? `${dayMonth(b)} ${q.y}` : p.m === q.m ? `${p.d}–${dayMonth(b)} ${q.y}` : `${dayMonth(a)} – ${dayMonth(b)} ${q.y}`; };
 const UNIT = { piece: ['pc', 'pcs'], bowl: ['bowl', 'bowls'], slice: ['slice', 'slices'], cup: ['cup', 'cups'], serving: ['serving', 'servings'] };
 const unit = (u, q) => (UNIT[u] ? UNIT[u][q === 1 ? 0 : 1] : u);
 const perText = (f) => (f.per === 1 ? '1 ' + unit(f.u, 1).replace('pc', 'piece') : `${f.per} ${f.u}`);
 const copy = (v) => JSON.parse(JSON.stringify(v));
-const badge = (name, colour) => h('span', { class: 'chip-icon c-' + (colour || name) }, icon(ICON[name]));
-// One ring of a drawing. set(0.5) fills half of it.
-const ring = (size, r, cls) => {
-  const at = { cx: size / 2, cy: size / 2, r, pathLength: 100 };
-  const arc = g('circle', { ...at, class: 'arc ' + cls, transform: `rotate(-90 ${size / 2} ${size / 2})` });
-  return { el: [g('circle', { ...at, class: 'track ' + cls }), arc],
-    set: (part) => { arc.style.strokeDashoffset = 100 - 100 * Math.min(1, part); arc.style.visibility = part > 0 ? 'visible' : 'hidden'; } };
-};
 
 // ---------------------------------------------------------------- the page and its live parts
-const ui = { tab: 'food', day: today(), sub: null, back: 0 };
+const ui = { tab: 'summary', day: today(), sub: null, back: 0 };
 let live = [];
 const bind = (fn) => { live.push(fn); fn(); };          // runs now and after every change
 const sync = () => live.forEach((fn) => fn());          // updates texts in place, never the box you type in
 let watcher = null;
+let stale = false;                                      // the log changed from outside while something was being typed
 const render = (keep) => {
+  if (typing(document.activeElement)) document.activeElement.blur();      // Safari does not say so when a box in use disappears
   const y = window.scrollY;
   live = [];
+  stale = false;
   if (watcher) watcher.disconnect();
-  $('app').replaceChildren(...[].concat(page()).filter(Boolean));
+  document.body.classList.toggle('deep', !!(ui.sub && ui.sub.name === 'metric'));
+  $('app').replaceChildren(...[page()].flat(9).filter(Boolean));
   drawTabs();
   window.scrollTo(0, keep ? y : 0);
 };
 const go = (to) => { Object.assign(ui, { sub: null }, to); render(); };
-const open = (sub) => { ui.back = window.scrollY; ui.sub = sub; render(); };
-const close = () => { ui.sub = null; render(); window.scrollTo(0, ui.back); };
+const open = (sub) => { if (!ui.sub) ui.back = window.scrollY; ui.sub = sub; render(); };
+const close = () => { ui.sub = null; render(); window.scrollTo(0, ui.back); freshen(); };
 const later = () => ui.day > E.calendarDay(now());      // a day still to come: look, do not type
 
 const touch = (fn, day) => {
@@ -835,7 +1046,7 @@ const undoable = (text, fn) => {
 // A box for one number. Tapping it selects what is there, so typing replaces it.
 const box = ({ label, get, set, done, int, ph, cls, off, id, as, empty }) => {
   const el = h('input', { type: 'text', inputmode: int ? 'numeric' : 'decimal', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false',
-    maxlength: 6, 'aria-label': label, disabled: off, id });
+    maxlength: 6, size: 1, 'aria-label': label, disabled: off, id });
   let fresh = false;
   let timer;
   const all = () => { clearTimeout(timer); timer = setTimeout(() => { if (document.activeElement === el) el.setSelectionRange(0, el.value.length); }); };
@@ -856,9 +1067,22 @@ const box = ({ label, get, set, done, int, ph, cls, off, id, as, empty }) => {
   });
   return el;
 };
+// The box is as wide as what is in it, so the unit stays right behind the number
+const grow = (el) => {
+  const wrap = h('span', { class: 'grow' }, el);
+  const fit = () => { wrap.dataset.v = el.value || el.placeholder; };
+  el.addEventListener('input', fit);
+  bind(fit);
+  return wrap;
+};
 const button = (cls, text, onclick, more) => h('button', Object.assign({ type: 'button', class: cls, onclick }, more), text);
 const live_ = (tag, cls, fn, more) => { const el = h(tag, Object.assign({ class: cls }, more)); bind(() => { el.textContent = fn(); }); return el; };
 const show = (el, when) => { bind(() => { el.hidden = !when(); }); return el; };
+const segments = (name, list, get, set) => h('div', { class: 'seg', role: 'group', 'aria-label': name }, list.map(([v, text, full]) => {
+  const b = button('chip', text, () => { set(v); sync(); }, { 'aria-label': full });
+  bind(() => { const on = get() === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  return b;
+}));
 
 // ---------------------------------------------------------------- messages
 let toastTimer;
@@ -877,11 +1101,105 @@ const toast = (text, undo) => {
 const warn = () => {
   const old = $('warn');
   if (old) old.remove();
-  if (saveFailed) document.body.prepend(h('p', { id: 'warn', role: 'alert', text: 'Not saved! This phone has no room or blocks saving. Go to More and save a backup now.' }));
+  if (saveFailed) document.body.prepend(h('p', { id: 'warn', role: 'alert', text: 'Not saved! This phone has no room or blocks saving. Go to More and save a file now.' }));
 };
 
-// ---------------------------------------------------------------- the week strip and the tabs
-// How much of a day is done, for the ring around its date: protein on the Food page, sets on the Workout page
+// ---------------------------------------------------------------- the copy online
+const STORE = `https://api.github.com/repos/${location.hostname.split('.')[0]}/daily-log-backup`;     // the page's own account
+const cloud = makeCloud({ repo: STORE, url: STORE + '/contents/log.json', read, write, drop, now, empty: E.empty, clean: E.clean, log: () => S, broken: () => broken != null,
+  use: (log, fresh) => {
+    S = log;
+    write(KEY, JSON.stringify(S));
+    if (typing(document.activeElement)) { stale = true; sync(); } else { dropUndo(); render(true); }
+    if (fresh) toast('Your log is back: ' + describe(S));
+  },
+  told: () => { if (ui.tab !== 'start') sync(); } });
+const clock = (t) => { const d = new Date(t); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const cloudText = () => {
+  const s = cloud.status();
+  if (!s.on) return 'Off';
+  if (s.trouble === 'key') return 'The key no longer works';
+  if (s.trouble === 'store') return 'The key cannot open the backup';
+  if (s.trouble === 'file') return 'The online copy cannot be read';
+  if (s.trouble === 'offline') return 'Waiting for internet';
+  if (s.trouble) return 'Trying again soon';
+  if (!s.at) return 'Saving…';
+  const day = E.calendarDay(s.at);
+  return `Saved ${day === E.calendarDay(now()) ? 'today' : dayMonth(day)}, ${clock(s.at)}`;
+};
+const cloudBad = () => ['key', 'store', 'file'].includes(cloud.status().trouble);
+
+// ---------------------------------------------------------------- the numbers of a day: what they are called, how they are shown, and their goal
+const eatenOn = (day) => { const t = E.totals((S.days[day] || {}).food); return t.n ? t : null; };
+const typedOn = (key) => (day) => { const v = (S.days[day] || {})[key]; return v == null ? null : v; };
+const METRIC = {
+  p: { name: 'Protein', unit: 'g', c: 'food', sign: 'food', sum: true, get: (d) => { const t = eatenOn(d); return t && t.p; }, as: E.whole, goal: `${DATA.protein[0]} g a day`,
+    say: (v) => `You averaged ${v} g of protein a day over the last 7 days.`, more: (t) => `You ate ${t} protein than the week before.`, even: 'You ate about as much protein as the week before.' },
+  k: { name: 'Calories', unit: 'kcal', c: 'workout', sign: 'steps', sum: true, get: (d) => { const t = eatenOn(d); return t && t.k; }, as: comma, goal: `${comma(DATA.kcal[0])}–${comma(DATA.kcal[1])} a day`,
+    say: (v) => `You averaged ${v} kcal a day over the last 7 days.`, more: (t) => `You ate ${t === 'less' ? 'fewer' : t} calories than the week before.`, even: 'You ate about as many calories as the week before.' },
+  wt: { name: 'Weight', unit: 'kg', c: 'wt', full: 'Morning weight, kg', side: 'Morning', cap: 'Morning', line: true, get: typedOn('wt'), as: one,
+    say: (v) => `Your average weight over the last 7 days is ${v} kg.` },
+  sleep: { name: 'Sleep', unit: 'hours', c: 'sleep', full: 'Sleep, hours', side: 'Goal 7–9 h', cap: 'Asleep', get: typedOn('sleep'), as: one, goal: '7–9 hours a night',
+    say: (v) => `You slept ${v} hours a night over the last 7 days.`, more: (t) => `You slept ${t} than the week before.`, even: 'You slept about as long as the week before.' },
+  steps: { name: 'Steps', unit: 'steps', c: 'steps', full: 'Steps', side: 'Goal 8,000', sum: true, get: typedOn('steps'), as: comma, goal: '8,000–10,000 a day',
+    say: (v) => `You averaged ${v} steps a day over the last 7 days.`, more: (t) => `You walked ${t} than the week before.`, even: 'You walked about as much as the week before.' },
+  water: { name: 'Water', unit: 'litres', c: 'water', full: 'Water, litres', side: 'Goal 3 L', sum: true, get: typedOn('water'), as: one, goal: '3 litres a day',
+    say: (v) => `You drank ${v} litres a day over the last 7 days.`, more: (t) => `You drank ${t} than the week before.`, even: 'You drank about as much as the week before.' },
+  waist: { name: 'Waist', unit: 'cm', c: 'wt', full: 'Waist, cm', side: 'Once a week', cap: 'Waist', line: true, get: typedOn('waist'), as: one },
+};
+const lastDays = (n, upTo) => Array.from({ length: n }, (_, i) => E.add(upTo, i - n + 1));
+const has = (v) => v != null;
+const mean = (list) => (list.length ? list.reduce((a, b) => a + b, 0) / list.length : null);
+// The average of some days. Food, steps and water of today are not over yet, so today counts only when there is nothing else.
+const averageOf = (key, days) => {
+  const m = METRIC[key];
+  const over = days.filter((d) => !(m.sum && d === today())).map(m.get).filter(has);
+  return mean(over.length ? over : days.map(m.get).filter(has));
+};
+
+// ---------------------------------------------------------------- pieces every page is made of
+// The first line of a card: small icon and name in the colour of the subject. With a target it opens more.
+const label = (key, name, side, onclick) => h(onclick ? 'button' : 'div', { class: 'label', type: onclick ? 'button' : null, onclick, 'aria-label': onclick ? `${name}, show more` : null },
+  sign(key), h('b', { text: name }), side && (typeof side === 'string' ? h('span', { class: 'side', text: side }) : side), onclick && icon(ICON.next));
+const num = (big, small) => h('p', { class: 'num' }, h('b', { text: big }), h('span', { class: 'unit', text: small }));
+// A long bar with its name inside, like a lying column
+const long = (text) => {
+  const name = h('b', { text }), bright = h('b', { text });       // twice, so the name can be read on the bar and beside it
+  const fill = h('i', { 'aria-hidden': 'true' }, bright);
+  return { el: h('span', { class: 'long' }, name, fill), set: (part, t) => { fill.style.width = Math.max(0, Math.min(100, part * 100)) + '%'; if (t != null) name.textContent = bright.textContent = t; } };
+};
+// Seven small columns: the last days, the open one in colour
+const minis = (key) => {
+  const m = METRIC[key];
+  const days = lastDays(7, ui.day);
+  if (m.line) {
+    const svg = g('svg', { viewBox: '0 0 78 50', class: 'miniline', 'aria-hidden': 'true' });
+    bind(() => {
+      const v = days.map(m.get);
+      const known = v.filter(has);
+      const lo = Math.min(...known), hi = Math.max(...known);
+      const span = Math.max(hi - lo, 1);
+      const X = (i) => 5 + i * 11.2, Y = (kg) => 25 - ((kg - (lo + hi) / 2) / span) * 34;
+      const at = v.map((x, i) => (has(x) ? [X(i), Y(x)] : null));
+      svg.replaceChildren(...at.map((p, i) => (p ? null : g('circle', { class: 'none', cx: X(i), cy: 25, r: 1.6 }))).filter(Boolean),
+        g('polyline', { points: at.filter(Boolean).map((p) => p.join()).join(' ') }),
+        ...at.map((p, i) => p && g('circle', { class: i === 6 ? 'last' : 'dot', cx: p[0], cy: p[1], r: i === 6 ? 4.6 : 2.6 })).filter(Boolean));
+    });
+    return svg;
+  }
+  const bars = days.map(() => h('i'));
+  bind(() => {
+    const v = days.map(m.get);
+    const top = Math.max(...v.filter(has), 0);
+    bars.forEach((b, i) => { b.className = v[i] ? '' : 'none'; b.style.height = v[i] ? Math.max(8, (100 * v[i]) / top) + '%' : ''; });
+  });
+  return h('span', { class: 'minis', 'aria-hidden': 'true' }, bars);
+};
+const note = (title, text, extra, key, c) => h('section', { class: 'card note c-' + (c || 'food') }, h('h2', { class: 'label' }, sign(key || 'day'), h('b', { text: title })), text && h('p', { class: 'say', text }), extra);
+const laterNote = () => (later() ? note('This day is still to come', 'You can look, but not type yet.') : null);
+
+// ---------------------------------------------------------------- the top of a page, the week and the tabs
+// How much of a day is done, for the bar under its date: protein, or sets on the Workout page
 const dayPart = (day) => {
   const d = S.days[day] || {};
   if (ui.tab !== 'workout') { const v = E.verdict(E.totals(d.food)); return v.proteinLeft ? v.p / DATA.protein[0] : 1; }
@@ -889,48 +1207,50 @@ const dayPart = (day) => {
   const t = E.setsDone(S, day);
   return t.of ? t.done / t.of : 0;
 };
+const lastWeek = () => Math.max(DATA.weeks, E.weekOf(today()) + 1);
+const move = (n) => go({ day: E.add(ui.day, 7 * n) });
 const weekStrip = () => {
   const w = E.weekOf(ui.day);
   const t = today();
-  const last = Math.max(DATA.weeks, E.weekOf(t) + 1);
-  const move = (n) => go({ day: E.add(ui.day, 7 * n) });
   const days = E.daysOf(w).map((day) => {
     const p = parts(day);
-    const r = ring(40, 18.2, '');
-    bind(() => r.set(dayPart(day)));
+    const part = h('i', { class: 'arc' });
+    bind(() => { const x = Math.min(1, dayPart(day)); part.style.width = x * 100 + '%'; });
     return h('button', { type: 'button', class: ['day', day === ui.day && 'on', day === t && 'now', day > E.calendarDay(now()) && 'later'].filter(Boolean).join(' '),
       'aria-label': longDate(day) + (day === t ? ', today' : ''), 'aria-current': day === ui.day ? 'date' : null, onclick: () => go({ day }) },
-    h('span', { text: p.wd.slice(0, 3) }), h('span', { class: 'disc' }, g('svg', { viewBox: '0 0 40 40', 'aria-hidden': 'true' }, r.el), h('b', { text: p.d })));
+    h('span', { text: p.wd.slice(0, 3) }), h('b', { text: p.d }), h('span', { class: 'part' }, part));
   });
   let from = null;
-  const swipe = { onpointerdown: (e) => { from = e.clientX; }, onpointercancel: () => { from = null; },
-    onpointerup: (e) => { const far = from == null ? 0 : e.clientX - from; from = null; if (far > 45 && w > 1) move(-1); else if (far < -45 && w < last) move(1); } };
-  return h('div', { class: 'strip', ...swipe },
-    h('button', { type: 'button', class: 'turn', 'aria-label': 'Week before', disabled: w <= 1, onclick: () => move(-1) }, icon(ICON.back)),
-    days,
-    h('button', { type: 'button', class: 'turn', 'aria-label': 'Next week', disabled: w >= last, onclick: () => move(1) }, icon(ICON.next)));
+  return h('div', { class: 'strip', onpointerdown: (e) => { from = e.clientX; }, onpointercancel: () => { from = null; },
+    onpointerup: (e) => { const far = from == null ? 0 : e.clientX - from; from = null; if (far > 45 && w > 1) move(-1); else if (far < -45 && w < lastWeek()) move(1); } }, days);
 };
-const TABS = [['food', 'Food'], ['workout', 'Workout'], ['progress', 'Progress'], ['more', 'More']];
+const TABS = [['summary', 'Summary'], ['food', 'Food'], ['workout', 'Workout'], ['progress', 'Progress'], ['more', 'More']];
 const drawTabs = () => {
-  $('tabs').hidden = !!ui.sub || ui.tab === 'start';
-  $('tabs').replaceChildren(...TABS.map(([id, name]) => h('button', { type: 'button', class: ui.tab === id ? 'on' : '', 'aria-current': ui.tab === id ? 'page' : null,
-    onclick: () => go({ tab: id }) }, icon(ICON[id], id), h('span', { text: name }))));
+  $('tabs').hidden = !!(ui.sub && ui.sub.name !== 'metric') || ui.tab === 'start';
+  const [more, ...rest] = TABS.map(([id, name]) => h('button', { type: 'button', class: ui.tab === id ? 'on' : '', 'aria-current': ui.tab === id ? 'page' : null,
+    onclick: () => go({ tab: id }) }, sign(id), h('span', { text: name }))).reverse();
+  more.classList.add('glass');
+  $('tabs').replaceChildren(h('div', { class: 'glass' }, rest.reverse()), more);
 };
 const mark = () => g('svg', { viewBox: '0 0 34 18', class: 'mark', 'aria-hidden': 'true' },
   [[0, 4, 10], [5, 5, 18], [11, 12, 4], [24, 5, 18], [30, 4, 10]].map(([x, w, t]) => g('rect', { x, y: 9 - t / 2, width: w, height: t, rx: 1.2 })));
 const weekLabel = () => `Week ${E.weekOf(ui.day)}` + (E.dayNo(ui.day) <= 91 ? ` · Day ${E.dayNo(ui.day)}` : '');
+const dayLabel = () => `${shortDate(ui.day)} · Week ${E.weekOf(ui.day)}`;
 const todayButton = () => (ui.day === today() ? null : button('today', 'Go to today', () => go({ day: today() })));
-const head = (title, over, ...more) => h('header', { class: 'top' }, h('p', { class: 'kicker', text: over }), h('h1', { class: more.length > 1 ? null : 'wide', text: title }), more);
-const note = (title, text, extra, sign) => h('section', { class: 'note' }, badge(sign || 'day', sign === 'alert' ? 'warm' : 'ok'), h('h2', { text: title }), text && h('p', { text }), extra);
-// The main numbers again, small, for when the black card has scrolled away
-const mini = (hero, ...kids) => {
-  const el = h('div', { class: 'mini', 'aria-hidden': 'true' }, h('div', {}, kids));
-  watcher = new IntersectionObserver((list) => { const e = list[list.length - 1]; el.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0); });
-  watcher.observe(hero);
-  return el;
+const edge = () => h('i', { class: 'edge' });            // the page fades out here, under the clock
+// The coloured top of a page. "small" is a counter that stays at the top once the title has scrolled away.
+const crown = (title, over, { week, side, small } = {}) => {
+  const w = E.weekOf(ui.day);
+  const turn = (n, name, off) => h('button', { type: 'button', class: 'turn', 'aria-label': name, disabled: off, onclick: () => move(n) }, icon(n < 0 ? ICON.back : ICON.next));
+  const h1 = h('h1', { text: title });
+  const bar = h('div', { class: small ? 'mini has-full' : 'mini', 'aria-hidden': 'true' }, edge(), small && h('div', { class: 'full glass' }, small));
+  const top = parseFloat(getComputedStyle($('app')).paddingTop) || 0;
+  watcher = new IntersectionObserver((list) => bar.classList.toggle('on', !list[list.length - 1].isIntersecting), { rootMargin: `-${Math.round(top) + 6}px 0px 0px 0px` });
+  watcher.observe(h1);
+  return [bar, h('header', { class: week ? 'crown has-week' : 'crown' },
+    h('div', { class: 'over' }, h('p', { class: 'kicker', text: over }), week && [todayButton(), h('span', { class: 'turns' }, turn(-1, 'Week before', w <= 1), turn(1, 'Next week', w >= lastWeek()))]),
+    h('div', { class: 'title1' }, h1, side), week && weekStrip())];
 };
-const laterNote = () => (later() ? note('This day is still to come', 'You can look, but not type yet.') : null);
-
 // ---------------------------------------------------------------- food
 const foodList = () => dayNow().food || [];
 const eaten = (id) => foodList().find((f) => f.id === id);
@@ -947,79 +1267,103 @@ const noteOf = (id) => { const f = DATA.foods.concat(DATA.extras).find((x) => x.
 const amount = (item, q, el) => h('label', { class: 'amt' }, el, live_('span', 'unit', () => unit(item.u, q())));
 const nameCell = (item, more) => h('span', { class: 'name' }, h('b', {}, item.n, noteOf(item.id) && DATA.foods.some((x) => x.id === item.id) && h('i', { text: ' ' + noteOf(item.id) })), more);   // "Rice cooked"
 
-
-const SUMS = {
-  p: (v, over) => ({ name: 'Protein', big: v.p, of: ` of ${DATA.protein[0]} g`, part: v.proteinLeft ? v.p / DATA.protein[0] : 1,
-    sub: v.proteinLeft ? `${v.proteinLeft} g ${over ? 'short' : 'to go'}` : 'Good' }),
-  k: (v, over) => ({ name: 'Calories', big: comma(v.k), of: ` of ${comma(DATA.kcal[0])}`, part: v.kcal === 'low' ? v.k / DATA.kcal[0] : 1, high: v.kcal === 'high',
-    sub: v.kcal === 'low' ? `${comma(v.kcalLeft)} ${over ? 'short' : 'to go'}` : v.kcal === 'high' ? `${comma(v.kcalOver)} over` : 'Good' }),
+const verdictNow = () => E.verdict(E.totals(foodList()));
+const foodSay = () => {
+  const v = verdictNow(), past = ui.day < today();
+  if (later()) return 'This is what you plan to eat.';
+  if (!foodList().length) return past ? 'No food was logged on this day.' : `${DATA.protein[0]} g of protein and ${comma(DATA.kcal[0])} kcal to eat today.`;
+  if (v.kcal === 'high') return `You ${past ? 'were' : 'are'} ${comma(v.kcalOver)} kcal over your goal.`;
+  if (v.proteinLeft) return past ? `You were ${v.proteinLeft} g of protein short.` : `${v.proteinLeft} g of protein to go.`;
+  if (v.kcal === 'low') return past ? `Protein was reached, ${comma(v.kcalLeft)} kcal short.` : `Protein is reached. ${comma(v.kcalLeft)} kcal to go.`;
+  return 'You reached your protein and your calories.';
 };
-const shown = { p: 0, k: 0 };            // the rings move on from what they showed last
-const sumCard = (action) => {
-  const over = ui.day < today();
-  const value = (key) => SUMS[key](E.verdict(E.totals(foodList())), over);
-  const rings = { p: ring(120, 53, 'p'), k: ring(120, 38, 'k') };
-  const cell = (key) => {
-    const big = h('b'), of = h('span'), sub = h('small');
-    const el = h('div', { class: 'sum' }, h('h2', { text: value(key).name }), sub, h('p', {}, big, of));
-    bind(() => { const r = value(key); big.textContent = r.big; of.textContent = r.of; sub.textContent = r.sub;
-      if (el.isConnected) rings[key].set(r.part); else { rings[key].set(shown[key]); requestAnimationFrame(() => requestAnimationFrame(() => rings[key].set(SUMS[key](E.verdict(E.totals(foodList())), over).part))); }
-      shown[key] = r.part;
-      el.classList.toggle('high', !!r.high); el.classList.toggle('good', r.sub === 'Good'); });
-    return el;
-  };
-  const small = (key) => {
-    const big = h('b'), fill = h('i');
-    const bar = h('span', { class: 'bar ' + key }, fill);
-    bind(() => { const r = value(key); big.textContent = r.big; fill.style.width = Math.min(100, r.part * 100) + '%'; bar.classList.toggle('high', !!r.high); });
-    return h('p', {}, big, key === 'p' ? ' g protein' : ' kcal', bar);
-  };
-  const shine = (id, a, b) => g('linearGradient', { id, x1: 0, y1: 0, x2: 1, y2: 1 }, g('stop', { offset: 0, 'stop-color': a }), g('stop', { offset: 1, 'stop-color': b }));
-  const hero = h('section', { class: 'hero', 'aria-label': 'Eaten so far' }, h('div', { class: 'sums' },
-    g('svg', { viewBox: '0 0 120 120', class: 'rings', 'aria-hidden': 'true' }, g('defs', {}, shine('shine-p', '#2BCB75', '#74F0AC'), shine('shine-k', '#FF8534', '#FFC069')), rings.p.el, rings.k.el),
-    h('div', {}, cell('p'), cell('k'))), action);
-  bind(() => hero.classList.toggle('high', !!value('k').high));
-  return [hero, mini(hero, small('p'), small('k'))];
+// Protein and calories: one under the other on Summary, side by side on Food
+const SUMS = [
+  { key: 'p', c: 'food', name: 'Protein', unit: 'g', of: `of ${DATA.protein[0]} g`, big: (v) => v.p, part: (v) => (v.proteinLeft ? v.p / DATA.protein[0] : 1),
+    left: (v) => (v.proteinLeft ? `${v.proteinLeft} g ${ui.day < today() ? 'short' : 'to go'}` : 'Reached') },
+  { key: 'k', c: 'workout', name: 'Calories', unit: 'kcal', of: `of ${comma(DATA.kcal[0])} kcal`, big: (v) => comma(v.k), part: (v) => (v.kcal === 'low' ? v.k / DATA.kcal[0] : 1),
+    left: (v) => (v.kcal === 'low' ? `${comma(v.kcalLeft)} ${ui.day < today() ? 'short' : 'to go'}` : v.kcal === 'high' ? `${comma(v.kcalOver)} over` : 'Reached') },
+];
+const shown = { p: 0, k: 0 };            // the bars move on from what they showed last
+const sums = (wide) => h('div', { class: wide ? 'sums' : 'sums duo' }, SUMS.map((s) => {
+  const big = h('b'), bar = long(s.name);
+  bind(() => {
+    const v = verdictNow();
+    const set = () => bar.set(s.part(verdictNow()), wide ? null : s.left(v));
+    big.textContent = s.big(v);
+    if (bar.el.isConnected) set(); else { bar.set(shown[s.key], wide ? null : s.left(v)); requestAnimationFrame(() => requestAnimationFrame(set)); }
+    shown[s.key] = s.part(v);
+  });
+  return h('div', { class: `sum c-${s.c}` }, wide ? null : h('h3', { class: 'spot', text: s.name }), h('p', { class: 'num' }, big, h('span', { class: 'unit', text: wide ? s.of : s.unit })), bar.el);
+}));
+const plannedLeft = () => E.planOn(S, ui.day).filter((f) => f.q != null && !eaten(f.id));
+const allButton = () => {
+  if (later() || !E.planOn(S, ui.day).length) return null;
+  const all = live_('button', 'go light', () => (plannedLeft().length === E.planOn(S, ui.day).length ? 'I ate everything as planned' : 'I ate the rest as planned'), { type: 'button',
+    onclick: () => { const list = plannedLeft(); undoable(`${list.length} foods added`, () => touch((d) => { d.food = (d.food || []).concat(list.map((f) => ({ ...f }))); })); } });
+  return show(all, () => plannedLeft().length > 0);
 };
+const inPlan = () => { const plan = E.planOn(S, ui.day); return `${plan.filter((f) => eaten(f.id)).length} of ${plan.length}`; };
 const plannedRow = (item) => {
   const off = later();
   const q = () => { const f = eaten(item.id); return f ? f.q : item.q; };
   const info = live_('small', '', () => foodInfo(item, q()));
   const tick = h('button', { type: 'button', class: 'tick', disabled: off, onclick: () => (eaten(item.id) ? uneat(item.id) : eat(item, item.q)) },
-    h('span', { class: 'ring' }, icon(ICON.check)), nameCell(item, info));
+    h('span', { class: 'dot' }, icon(ICON.plus)), nameCell(item, info));
   const row = h('li', {}, tick, amount(item, q,
     box({ label: `${item.n}, amount`, get: q, set: (v) => eat(item, v), off, done: () => { const f = eaten(item.id); if (f && !f.q) uneat(item.id); } })));
   bind(() => { const on = !!eaten(item.id); row.classList.toggle('on', on); tick.setAttribute('aria-pressed', on); });
   return row;
 };
-const extraRow = (item) => {         // a food that is not in the plan: taking its tick away removes it
+const extraRow = (item) => {         // a food that is not in the plan: a tap removes it
   const q = () => { const f = eaten(item.id); return f ? f.q : null; };
   return h('li', { class: 'on extra' },
     h('button', { type: 'button', class: 'tick', disabled: later(), 'aria-label': 'Remove ' + item.n, onclick: () => undoable(item.n + ' removed', () => { uneat(item.id); render(true); }) },
-      h('span', { class: 'ring' }, icon(ICON.check)), nameCell(item, live_('small', '', () => (q() == null ? 'Type how much you ate' : foodInfo(item, q()))))),
+      h('span', { class: 'dot' }, icon(ICON.plus)), nameCell(item, live_('small', '', () => (q() == null ? 'Type how much you ate' : foodInfo(item, q()))))),
     amount(item, q, box({ label: `${item.n}, amount`, get: q, set: (v) => eat(item, v), off: later(), id: 'amount-' + item.id })));
 };
+const foodPage = () => {
+  const plan = E.planOn(S, ui.day);
+  const ids = plan.map((f) => f.id);
+  const extras = foodList().filter((f) => !ids.includes(f.id));
+  const small = SUMS.map((s) => {
+    const big = h('b'), bar = long('');
+    bind(() => { const v = verdictNow(); big.textContent = s.big(v); bar.set(s.part(v)); });
+    return h('p', { class: 'c-' + s.c }, big, ' ' + (s.key === 'p' ? 'g protein' : 'kcal'), bar.el);
+  });
+  return [crown('Food', dayLabel(), { week: true, small }),
+    h('section', { class: 'card hero' }, live_('p', 'say', foodSay), sums(false), allButton()),
+    laterNote(),
+    h('section', {}, h('div', { class: 'titlerow' }, h('h2', { class: 'title', text: 'Planned food' }), live_('span', 'count', inPlan)),
+      h('div', { class: 'card' }, h('ul', { class: 'foods' }, plan.map(plannedRow), extras.map(extraRow)),
+        later() ? null : h('button', { type: 'button', class: 'add', onclick: () => open({ name: 'pick', to: 'day' }) }, icon(ICON.plus), 'Add other food')))];
+};
+
+// ---------------------------------------------------------------- summary: the whole day on one page
 const backupNote = () => {
-  const n = E.daysSinceBackup(S);
-  if (n < 7 || ui.day !== today()) return null;
-  return note(`${n} days without a backup`, 'It takes a few seconds and keeps your log safe.', button('pill', 'Save', backup, { 'aria-label': 'Save a backup' }), 'save');
+  if (ui.day !== today()) return null;
+  const more = (text) => button('pill', text, () => open({ name: 'key' }));
+  if (cloud.key()) return cloudBad() ? note('Automatic backup has stopped', cloudText() + '.', more('Repair it'), 'cloud') : null;
+  if (!Object.keys(S.days).length) return note('Had a log before?', 'Bring it back with your key.', more('Get my log back'), 'cloud');
+  return note('Automatic backup is off', 'Your log is only on this phone. If the icon is deleted, the log goes too.', more('Turn it on'), 'cloud');
 };
 const dayNote = () => {
   const n = E.dayNo(ui.day);
   const c = E.checkpoints(S).find((x) => x.n === n);
-  if (c && n === 1) return note('Day 1', 'Take a front and a side photo today.');
-  if (c) return note(n >= 91 ? 'Last day of the plan' : 'Checkpoint', (c.lo ? `Goal: ${c.lo}–${c.hi} kg. ` : '') + 'Take a front and a side photo, in the same light as before.');
+  if (c && n === 1) return note('Day 1', 'Take a front and a side photo today.', null, 'photo', 'wt');
+  if (c) return note(n >= 91 ? 'Last day of the plan' : 'Checkpoint', (c.lo ? `Goal: ${c.lo}–${c.hi} kg. ` : '') + 'Take a front and a side photo, in the same light as before.', null, 'photo', 'wt');
   const w = E.weekOf(ui.day);
-  if (DATA.checks.includes(w) && ui.day === E.daysOf(w)[6] && ui.day <= today()) return note('3-week check', checkText(E.check(S, ui.day), w));
+  if (DATA.checks.includes(w) && ui.day === E.daysOf(w)[6] && ui.day <= today()) return note('3-week check', checkText(E.check(S, ui.day), w), null, 'wt', 'wt');
   return null;
 };
 // A box for a body number. A number that cannot be true is not saved, and the page says so.
-const bodyBox = (key, name, unitText, more) => {
+const bodyBox = (key, more) => {
+  const m = METRIC[key];
   const [lo, hi] = E.LIMIT[key];
   let odd = null;
   let told = null;
-  const why = () => (told != null ? `${key === 'steps' ? comma(told) : told} ${unitText}? Not saved. Check this number.` : more ? more() : '');
-  const el = box({ id: key, label: name, int: key === 'steps', as: key === 'steps' ? comma : null, empty: '+', off: later(), get: () => dayNow()[key],
+  const why = () => (told != null ? `${key === 'steps' ? comma(told) : told} ${m.unit}? Not saved. Check this number.` : more ? more() : '');
+  const el = box({ id: key, label: m.full, int: key === 'steps', as: key === 'steps' ? comma : null, empty: 'Add', off: later(), get: () => dayNow()[key],
     set: (v) => { told = null; odd = v != null && (v < lo || v > hi) ? v : null; touch((d) => { d[key] = odd == null ? v : null; }); }, done: () => { told = odd; } });
   return [el, show(live_('p', 'odd', why, { role: 'status', id: 'odd-' + key }), () => !!why()), why];
 };
@@ -1029,60 +1373,149 @@ const weightJump = () => {        // a typing slip here would spoil the averages
   const diff = was ? wt - S.days[was].wt : 0;
   return Math.abs(diff) > 4 ? `${one(Math.abs(diff))} kg ${diff > 0 ? 'more' : 'less'} than ${dayMonth(was)}. Check this number.` : '';
 };
-const TILES = [   // name, line under it, full name, unit, and when it gets its green tick
-  ['wt', 'Weight', 'morning', 'Morning weight, kg', 'kg', (v) => v > 0],
-  ['sleep', 'Sleep', '7–9 h', 'Sleep, hours', 'hours', (v) => v >= 7],
-  ['steps', 'Steps', '8,000+', 'Steps', 'steps', (v) => v >= 8000],
-  ['water', 'Water', '3 L', 'Water, litres', 'litres', (v) => v >= 3],
-  ['waist', 'Waist', 'cm', 'Waist, cm', 'cm', (v) => v > 0],
-];
-const bodyRow = () => {
-  const waistDay = E.weekday(ui.day) === 2 || E.dayNo(ui.day) === 91;
-  const warnings = [];
-  const tiles = TILES.filter(([key]) => key !== 'waist' || waistDay).map(([key, name, sub, full, unitText, met]) => {
-    const [el, warning, why] = bodyBox(key, full, unitText, key === 'wt' ? weightJump : null);
-    warnings.push(warning);
-    const tile = h('label', { class: 'tile c-' + key }, h('span', { class: 'sign' }, icon(ICON[key]), icon(ICON.check, 'done')), el, h('b', { text: name }), h('small', { text: sub }));
-    bind(() => { const wrong = !!why(); tile.classList.toggle('wrong', wrong); tile.classList.toggle('ok', !wrong && met(dayNow()[key])); tile.classList.toggle('long', el.value.length > 5); });
-    return tile;
-  });
-  return h('section', { class: 'body' }, h('div', { class: waistDay ? 'tilerow five' : 'tilerow' }, tiles), warnings);
+const metricCard = (key) => {
+  const m = METRIC[key];
+  const [el, warning, why] = bodyBox(key, key === 'wt' ? weightJump : null);
+  const card = h('section', { class: `card metric tile c-${m.c}` }, label(key, m.name, m.side, () => open({ name: 'metric', key })),
+    h('label', { class: 'low' }, h('span', { class: 'num' }, grow(el), h('span', { class: 'unit', text: m.unit })), minis(key)), warning);
+  bind(() => { card.classList.toggle('wrong', !!why()); card.classList.toggle('empty', el.value === ''); });
+  return card;
 };
 const walked = () => { const c = dayNow().cardio; return (c && c.x === 'walk' && c.n) || 0; };
+// One column for each lift, filled from below as its sets are typed in
+const liftBars = (w) => h('span', { class: 'minis lifts', 'aria-hidden': 'true' }, w.slots.map((slot) => {
+  const part = h('u');
+  const n = E.setsIn(E.weekOf(ui.day), slot.sets);
+  bind(() => { part.style.height = (100 * E.typed(liftOf(slot).reps.slice(0, n)).length) / n + '%'; });
+  return h('i', {}, part);
+}));
 // The other half of the day, one tap away
-const workoutLink = () => {
+const workoutCard = () => {
   const id = E.sessionOf(S, ui.day);
-  if (id === 'rest') return null;
   const w = E.sessions[id];
-  const text = () => {
-    if (!w) return walked() ? `${walked()} minutes done` : '30–40 minutes';
+  const side = () => {
+    if (!w) return id === 'rest' ? 'No lifting' : walked() ? `${walked()} min done` : '30–40 min';
     const s = E.setsDone(S, ui.day);
-    return s.done >= s.of ? `All ${s.of} sets done` : s.done ? `${s.done} of ${s.of} sets` : `${w.slots.length} lifts, ${s.of} sets`;
+    return s.done >= s.of ? `All ${s.of} sets done` : `${s.done} of ${s.of} sets`;
   };
-  const sign = badge('workout', 'ok');
-  bind(() => { const s = E.setsDone(S, ui.day); sign.replaceChildren(icon(ICON[(w ? s.done >= s.of : walked() >= 30) ? 'check' : 'workout'])); });
-  return h('section', {}, h('h2', { class: 'title', text: 'Workout' }), h('button', { type: 'button', class: 'card link', onclick: () => go({ tab: 'workout' }) },
-    sign, h('span', { class: 'name' }, h('b', { text: w ? w.n : 'Brisk walk' }), live_('small', '', text)), icon(ICON.next)));
+  return h('button', { type: 'button', class: 'card metric link c-workout', onclick: () => go({ tab: 'workout' }) },
+    h('span', { class: 'label' }, sign('workout'), h('b', { text: 'Workout' }), live_('span', 'side', side), icon(ICON.next)),
+    h('span', { class: 'low' }, h('span', { class: 'num' }, h('b', { text: w ? w.n : id === 'rest' ? 'Rest' : 'Brisk walk' }), w && h('span', { class: 'unit', text: `${w.slots.length} lifts` })), w && liftBars(w)));
 };
-const foodPage = () => {
-  const plan = E.planOn(S, ui.day);
-  const ids = plan.map((f) => f.id);
-  const extras = foodList().filter((f) => !ids.includes(f.id));
-  const left = () => plan.filter((f) => f.q != null && !eaten(f.id));
-  const all = live_('button', 'go light', () => (left().length === plan.length ? 'I ate everything as planned' : 'I ate the rest as planned'), { type: 'button',
-    onclick: () => { const list = left(); undoable(`${list.length} foods ticked`, () => touch((d) => { d.food = (d.food || []).concat(list.map((f) => ({ ...f }))); })); } });
-  const p = parts(ui.day);
-  const ready = h('p', { class: 'ready' }, icon(ICON.check), 'Everything on the plan is ticked');
-  const [hero, small] = sumCard(later() || !plan.length ? null : [show(all, () => left().length > 0), show(ready, () => !left().length)]);
-  return [small, head(`${p.wd} ${p.d} ${p.m.slice(0, 3)}`, weekLabel(), todayButton()), weekStrip(), hero, laterNote(), bodyRow(), dayNote(), backupNote(),
-    h('section', {}, h('div', { class: 'titlerow' }, h('h2', { class: 'title', text: 'Food' }), live_('span', 'count', () => `${plan.length - plan.filter((f) => !eaten(f.id)).length} of ${plan.length}`)),
-      h('div', { class: 'card' }, h('ul', { class: 'foods' }, plan.map(plannedRow), extras.map(extraRow)),
-        later() ? null : h('button', { type: 'button', class: 'add', onclick: () => open({ name: 'pick', to: 'day' }) }, icon(ICON.plus), 'Add other food'))),
-    workoutLink()];
+const summaryPage = () => {
+  const waistDay = E.weekday(ui.day) === 2 || E.dayNo(ui.day) === 91 || has(dayNow().waist);
+  const keys = ['wt', 'sleep', 'steps', 'water'].concat(waistDay ? ['waist'] : []);
+  return [crown(titleDate(ui.day), weekLabel(), { week: true }),
+    h('section', { class: 'card hero c-food' }, label('food', 'Food', live_('span', 'side', inPlan), () => go({ tab: 'food' })), live_('p', 'say', foodSay), sums(true), allButton()),
+    workoutCard(), laterNote(), dayNote(), backupNote(),
+    h('h2', { class: 'title', text: 'Your numbers' }), keys.map(metricCard)];
+};
+
+// ---------------------------------------------------------------- one number over time
+const RANGES = [['W', 'W', 'Week'], ['M', 'M', 'Month'], ['3M', '3M', '3 months']];
+const steps3 = (top) => { const p = 10 ** Math.floor(Math.log10(top / 3)); return [1, 2, 2.5, 3, 4, 5, 10].map((x) => x * p).find((x) => x * 3 >= top - 1e-9); };
+const metricChart = (key, range) => {
+  const m = METRIC[key];
+  const t = today();
+  const upTo = ui.day > t ? t : ui.day;
+  const first = Math.max(1, E.weekOf(upTo) - 12);
+  const points = range === '3M'
+    ? Array.from({ length: 13 }, (_, i) => { const d = E.daysOf(first + i); return { from: d[0], to: d[6], v: d[0] > t ? null : E.weekStats(S, first + i, t)[key], name: i % 3 || i > 9 ? '' : `W${first + i}` }; })
+    : lastDays(range === 'W' ? 7 : 30, upTo).map((d, i) => ({ from: d, to: d, v: m.get(d), name: range === 'W' ? parts(d).wd.slice(0, 3) : i % 7 === 1 && i < 28 ? String(parts(d).d) : '' }));
+  const known = points.filter((p) => has(p.v));
+  const W = 358, H = 292, R = 46, B = 24, T = 6;
+  const wide = (W - R) / points.length;
+  let lo = 0, step = 1;
+  if (m.line && known.length) {
+    const min = Math.min(...known.map((p) => p.v)), max = Math.max(...known.map((p) => p.v));
+    step = Math.max(1, Math.ceil((max - min + 1) / 3));
+    lo = Math.floor((min + max) / 2 - 1.5 * step + 0.5);
+  } else step = steps3(Math.max(...known.map((p) => p.v), { p: 150, k: 2400, sleep: 9, steps: 9000, water: 3, wt: 3, waist: 3 }[key]));
+  const Y = (v) => T + (1 - (v - lo) / (3 * step)) * (H - T - B);
+  const X = (i) => (i + 0.5) * wide;
+  const bars = points.map((p, i) => (has(p.v) && !m.line ? g('rect', { class: 'column', x: X(i) - wide * 0.325, width: wide * 0.65, y: Math.min(Y(p.v), H - B - 2), height: Math.max(2, H - B - Y(p.v)), rx: range === 'M' ? 1.5 : 2.5 }) : null));
+  const guide = g('line', { class: 'guide', y1: 0, y2: 0, visibility: 'hidden' });
+  const pts = points.map((p, i) => (has(p.v) ? [X(i), Y(p.v)] : null));
+  const dots = m.line ? pts.map((p) => p && g('circle', { class: 'spotdot', cx: p[0], cy: p[1], r: range === 'M' ? 3.4 : 5 })) : [];
+  const svg = g('svg', { viewBox: `0 0 ${W} ${H}`, class: 'bigchart', role: 'img', 'aria-label': `${m.name}. ${known.map((p) => `${shortDate(p.from)}: ${m.as(p.v)} ${m.unit}`).join(', ') || 'No data yet'}` },
+    [0, 1, 2, 3].map((i) => { const v = lo + i * step; return [g('line', { class: 'gridline', x1: 0, x2: W - R, y1: Y(v), y2: Y(v) }), g('text', { class: 'tick-y', x: W - R + 5, y: Y(v) + 4.5, text: comma(v) === String(Math.round(v)) && v % 1 ? one(v) : comma(v) })]; }),
+    points.map((p, i) => ((range === 'W' || p.name) ? [g('line', { class: range === 'W' && i && E.weekday(p.from) !== 2 ? 'cut' : 'cut full', x1: i * wide, x2: i * wide, y1: T, y2: H - 2 }), g('text', { class: 'tick-x', x: i * wide + 4, y: H - 6, text: p.name })] : null)),
+    g('line', { class: 'cut', x1: W - R, x2: W - R, y1: T, y2: H - 2 }), guide, bars, m.line && known.length > 1 ? g('polyline', { class: 'line', points: pts.filter(Boolean).map((p) => p.join()).join(' ') }) : null, dots);
+  // What is above the chart: the average, or the day under the finger
+  const all = known.length ? averageOf(key, points.map((p) => p.from).filter((d) => d <= t)) : null;
+  const total = range === '3M' ? mean(known.map((p) => p.v)) : all;
+  const top = h('div', { class: 'reading' });
+  const tell = (cap, v, days) => [h('span', { class: 'what', text: cap }), h('p', { class: 'num' }, h('b', { text: has(v) ? m.as(v) : 'No data' }), has(v) && h('span', { class: 'unit', text: m.unit })), h('span', { class: 'when', text: days })];
+  const over = () => { guide.setAttribute('visibility', 'hidden'); bars.forEach((b) => b && b.classList.remove('dim')); top.className = 'reading'; top.style.left = ''; top.replaceChildren(...tell('Average', total, fromTo(points[0].from, points[points.length - 1].to))); };
+  const at = (e) => {
+    if (!known.length) return;
+    const r = svg.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * W;
+    const i = points.indexOf(known.reduce((a, b) => (Math.abs(X(points.indexOf(b)) - px) < Math.abs(X(points.indexOf(a)) - px) ? b : a)));
+    const p = points[i];
+    top.className = 'reading on';
+    top.replaceChildren(...tell(range === '3M' ? 'Average' : m.cap || 'Total', p.v, fromTo(p.from, p.to)));
+    const x = (X(i) / W) * r.width, half = top.offsetWidth / 2;
+    top.style.left = Math.max(0, Math.min(r.width - 2 * half, x - half)) + 'px';
+    guide.setAttribute('x1', X(i)); guide.setAttribute('x2', X(i)); guide.setAttribute('y1', -8); guide.setAttribute('y2', Y(p.v) - (m.line ? 6 : 1)); guide.setAttribute('visibility', 'visible');
+    bars.forEach((b, j) => b && b.classList.toggle('dim', j !== i));
+  };
+  svg.addEventListener('pointerdown', at);
+  svg.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.buttons) at(e); });
+  over();
+  return h('figure', { class: 'big' }, h('div', { class: 'above' }, top), svg);
+};
+// The average as a line across the last 7 days
+const averageCard = (key) => {
+  const m = METRIC[key];
+  const t = today();
+  const days = lastDays(7, m.sum ? E.add(t, -1) : t);
+  const v = days.map(m.get);
+  const known = v.filter(has);
+  if (known.length < 2 || m.line) return null;
+  const avg = mean(known);
+  const top = Math.max(...known);
+  return h('section', { class: `card c-${m.c}` }, label(m.sign || key, m.name), h('p', { class: 'say', text: m.say(m.as(avg)) }),
+    (() => { const el = h('div', { class: 'across' }, h('div', { class: 'words' }, h('span', { class: 'what', text: 'Average ' + m.name }), num(m.as(avg), m.unit)),
+      h('div', { class: 'cols', 'aria-hidden': 'true' }, days.map((d, i) => { const c = h('i'); c.style.height = (v[i] ? Math.max(3, (100 * v[i]) / top) : 0) + '%'; return h('span', {}, h('span', {}, c), h('b', { text: parts(d).wd[0] })); })),
+      h('i', { class: 'level' })); el.style.setProperty('--at', avg / top); return el; })());
+};
+const compareCard = (key) => {
+  const m = METRIC[key];
+  if (!m.more) return null;
+  const end = m.sum ? E.add(today(), -1) : today();
+  const [now7, was7] = [lastDays(7, end), lastDays(7, E.add(end, -7))].map((days) => days.map(m.get).filter(has));
+  if (now7.length < 3 || was7.length < 3) return null;
+  const a = mean(now7), b = mean(was7);
+  const line = (v, name, cls) => { const bar = long(name); bar.set(v / Math.max(a, b)); return h('div', { class: 'sum ' + cls }, num(m.as(v), `${m.unit}/${key === 'sleep' ? 'night' : 'day'}`), bar.el); };
+  return h('section', { class: `card c-${m.c}` }, label(m.sign || key, m.name), h('p', { class: 'say', text: Math.abs(a / b - 1) < 0.02 ? m.even : m.more(a > b ? 'more' : 'less') }),
+    h('div', { class: 'sums bare' }, line(a, 'Last 7 days', ''), line(b, '7 days before', 'grey')));
+};
+const metricPage = () => {
+  const { key } = ui.sub;
+  const m = METRIC[key];
+  const holder = h('div', {});
+  const range = () => ui.sub.range || 'W';
+  const draw = () => holder.replaceChildren(metricChart(key, range()));
+  draw();
+  const days = Object.keys(S.days).filter((d) => has(m.get(d))).sort().reverse();
+  const cards = [averageCard(key), compareCard(key)].filter(Boolean);
+  const goal = key === 'wt' ? (() => { const c = E.checkpoints(S)[3]; return c.lo ? `${c.lo}–${c.hi} kg on ${dayMonth(c.day)}` : null; })() : m.goal;
+  return [subHead(m.name), h('div', { class: `stage c-${m.c}` }, segments('Time', RANGES, range, (r) => { ui.sub.range = r; draw(); }), holder,
+    goal && h('p', { class: 'outline' }, h('span', { text: 'Goal' }), h('b', { text: goal }))),
+  h('div', { class: 'under' }, cards.length ? [h('h2', { class: 'title', text: 'Highlights' }), cards] : null,
+    h('h2', { class: 'title', text: 'All days' }), days.length ? h('ul', { class: 'plainlist card' }, days.map((d) => h('li', {}, h('button', { type: 'button', onclick: () => go({ tab: ['p', 'k'].includes(key) ? 'food' : 'summary', day: d }) },
+      h('span', { text: shortDate(d) }), h('b', { text: `${key === 'wt' || key === 'waist' || key === 'sleep' || key === 'water' ? m.get(d) : m.as(m.get(d))} ${m.unit}` }), icon(ICON.next))))) : h('p', { class: 'card nodata', text: 'No data' }))];
 };
 
 // ---------------------------------------------------------------- choosing or typing in a food
-const subHead = (title) => h('header', { class: 'subhead' }, h('button', { type: 'button', class: 'back', onclick: close }, icon(ICON.back), 'Back'), h('h1', { text: title }));
+const subHead = (title) => {
+  const top = h('i', { class: 'top' });
+  const el = h('header', { class: 'subhead' }, edge(), h('button', { type: 'button', class: 'back glass', 'aria-label': 'Back', onclick: close }, icon(ICON.back)), h('h1', { text: title }));
+  watcher = new IntersectionObserver((list) => el.classList.toggle('on', !list[list.length - 1].isIntersecting));
+  watcher.observe(top);
+  return [top, el];
+};
 const counts = (f) => f.per === 1;
 const addFood = (f, q) => {
   if (ui.sub.to === 'plan') {
@@ -1105,18 +1538,16 @@ const pickPage = () => {
   const own = free(S.own);
   const list = (title, foods) => (foods.length ? h('section', {}, h('h2', { class: 'title', text: title }), h('ul', { class: 'pick card' }, foods.map(row))) : null);
   return [subHead('Add food'),
-    h('section', {}, h('div', { class: 'card' }, h('button', { type: 'button', class: 'add', onclick: () => { ui.sub = { name: 'new', to: ui.sub.to }; render(); } }, icon(ICON.plus), 'Not in the list? Type it in')),
+    h('section', { class: 'first' }, h('div', { class: 'card' }, h('button', { type: 'button', class: 'add', onclick: () => { ui.sub = { name: 'new', to: ui.sub.to }; render(); } }, icon(ICON.plus), 'Not in the list? Type it in')),
       h('p', { class: 'hint pad-x', text: 'Tap a food. The numbers are protein and calories.' })),
     list('My foods', own), list('Common foods', free(base))];
 };
 const newFoodPage = () => {
   const f = { n: '', u: 'serving', per: 1, p: null, k: null, q: 1 };
   const problem = h('p', { class: 'odd', role: 'alert', hidden: true });
-  const per = [['serving', 1, '1 serving'], ['g', 100, '100 g'], ['ml', 100, '100 ml']];
-  const chips = per.map(([u, n, text]) => button('chip', text, () => { Object.assign(f, { u, per: n, q: u === 'serving' ? f.q || 1 : null }); sync(); }));
-  bind(() => chips.forEach((c, i) => { const on = f.u === per[i][0]; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); }));
+  const per = [['serving', '1 serving', null, 1], ['g', '100 g', null, 100], ['ml', '100 ml', null, 100]];
   const field = (name, el, unitText) => h('div', { class: 'field' }, h('label', { for: el.id, text: name }), h('label', { class: 'amt' }, el, live_('span', 'unit', unitText)));
-  const number = (key, label) => box({ id: 'new-' + key, label, get: () => f[key], set: (v) => { f[key] = v; sync(); } });
+  const number = (key, name) => box({ id: 'new-' + key, label: name, get: () => f[key], set: (v) => { f[key] = v; sync(); } });
   const name = h('input', { id: 'new-n', class: 'box text', type: 'text', maxlength: 40, autocomplete: 'off', 'aria-label': 'Name', placeholder: 'Name of the food', oninput: (e) => { f.n = e.target.value; } });
   const submit = () => {
     const title = f.n.trim();
@@ -1131,9 +1562,9 @@ const newFoodPage = () => {
     save();
     addFood(food, f.q);
   };
-  return [subHead('New food'), h('section', {},
+  return [subHead('New food'), h('section', { class: 'first' },
     h('div', { class: 'card fields' }, h('div', { class: 'field' }, name),
-      h('div', { class: 'field wrap' }, h('span', { text: 'Numbers for' }), h('div', { class: 'chips' }, chips)),
+      h('div', { class: 'field wrap' }, h('span', { text: 'Numbers for' }), segments('Numbers for', per, () => f.u, (u) => Object.assign(f, { u, per: per.find((x) => x[0] === u)[3], q: u === 'serving' ? f.q || 1 : null }))),
       field('Protein', number('p', 'Protein, g'), () => 'g'), field('Calories', number('k', 'Calories, kcal'), () => 'kcal'),
       field(ui.sub.to === 'plan' ? 'How much a day?' : 'How much did you eat?', number('q', 'Amount'), () => unit(f.u, f.q))),
     live_('p', 'hint pad-x', () => (f.q && (f.p != null || f.k != null) ? `That is ${foodInfo({ ...f, p: f.p || 0, k: f.k || 0 }, f.q)}.` : 'It stays in “My foods” for next time.')),
@@ -1148,7 +1579,7 @@ const setLift = (slot, fn) => touch((d) => {
   const sets = d.sets || (d.sets = {});
   fn(sets[slot.id] || (sets[slot.id] = { x: slot.main.id, kg: [null, null, null], reps: [null, null, null] }));
 });
-const liftCard = (slot, i) => {
+const liftCard = (slot, i, list) => {
   const week = E.weekOf(ui.day);
   const n = E.setsIn(week, slot.sets);
   const ex = E.pickOf(slot, liftOf(slot).x);
@@ -1163,13 +1594,14 @@ const liftCard = (slot, i) => {
   const kgWas = before && E.fullKg(before.kg);
   const same = before && kgWas[0] != null && !tip.up;
   const oneWeight = same && kgWas.every((v) => v === kgWas[0]);
-  const place = h('span', { class: 'place' }, h('i', { text: i + 1 }), icon(ICON.check));
-  bind(() => place.classList.toggle('ok', sets.every((s) => liftOf(slot).reps[s] != null)));
+  const done = () => sets.filter((s) => liftOf(slot).reps[s] != null).length;
+  const place = h('span', { class: 'minis set-bars', 'aria-hidden': 'true' }, sets.map((s) => { const b = h('i'); bind(() => b.classList.toggle('ok', liftOf(slot).reps[s] != null)); return b; }));
+  bind(() => place.classList.toggle('ok', done() === n));
   const use = same && !off ? button('pill', oneWeight ? `Use ${kgWas[0]} kg` : 'Use the same kg', () => setLift(slot, (r) => { r.kg = oneWeight ? [kgWas[0], null, null] : kgWas.map((v, s) => (s < n ? v : null)); })) : null;
   if (use) show(use, () => liftOf(slot).kg.every((v) => v == null));
   const was = (s) => (!before || before.reps[s] == null ? '–' : (kgWas[s] == null ? '' : kgWas[s] + ' × ') + before.reps[s]);
-  const number = (s) => {        // turns into a green tick when the set is typed in
-    const el = h('span', { class: 'no' }, h('span', { text: s + 1 }), icon(ICON.check));
+  const number = (s) => {        // lights up when the set is typed in
+    const el = h('span', { class: 'no', text: s + 1 });
     bind(() => el.classList.toggle('ok', liftOf(slot).reps[s] != null));
     return el;
   };
@@ -1177,10 +1609,10 @@ const liftCard = (slot, i) => {
     get: () => liftOf(slot)[key][s], set: (v) => setLift(slot, (r) => { r[key][s] = v; }),
     ph: () => (key === 'kg' && s ? E.fullKg(liftOf(slot).kg.slice(0, s))[s - 1] : ''),
     cls: (has) => (has || (key === 'kg' && (s > 0 || ex.kind === 'body')) ? '' : 'todo') });
-  return h('section', { class: 'lift' },
-    h('div', { class: 'lifthead' }, h('h2', {}, place, ex.n),
-      h('p', { class: 'target' }, `${n} × ${ex.lo}–${ex.hi}`, ex.side && h('small', { text: ex.side }))),
-    h('div', { class: use ? 'was with-use' : 'was' }, h('p', { class: tip.up ? 'tip up' : 'tip' }, tip.up && icon(ICON.up), h('span', {}, h('b', { text: 'Today: ' }), tip.t)), use),
+  return h('section', { class: 'card lift c-workout' },
+    h('div', { class: 'label' }, sign('workout'), h('b', { text: `Lift ${i + 1} of ${list.length}` }), place),
+    h('h2', { text: ex.n }), h('p', { class: 'target' }, h('b', { text: `${n} × ${ex.lo}–${ex.hi}` }), ex.side && ` ${ex.side}`),
+    h('div', { class: 'was' }, h('p', { class: tip.up ? 'tip up' : 'tip' }, tip.up && icon(ICON.up), h('span', {}, h('b', { text: 'Today: ' }), tip.t)), use),
     h('div', { class: 'grid' },
       h('span', { class: 'cap side', text: 'Set' }), h('span', { class: 'cap side', text: near ? parts(near.day).wd : 'Last time' }), h('span', { class: 'cap', text: KG_TITLE[ex.w] }), h('span', { class: 'cap', text: 'Reps' }),
       sets.map((s) => [number(s), h('span', { class: 'prev', text: was(s) }), cell('kg', s), cell('reps', s)])),
@@ -1192,11 +1624,15 @@ const cardioCard = (kinds, title, text, name, tipOf) => {
   const kind = c() ? c().x : kinds[0];
   const set = (x, n) => touch((d) => { d.cardio = { x, n }; });
   const last = E.lastCardio(S, kind, ui.day);
-  return h('section', { class: 'lift' },
-    h('div', { class: 'single' }, h('div', { class: 'name' }, h('h2', { text: title[kind] }), text && h('p', { class: 'how', text }), h('p', { class: 'how', text: tipOf(last) })),
-      h('label', { class: 'amt' }, box({ id: 'cardio', label: name, int: true, off: later(), get: () => (c() ? c().n : null), set: (v) => set(kind, v) }), h('span', { class: 'unit', text: kind === 'walk' ? 'min' : 'rounds' }))),
+  const walk = kind === 'walk';
+  const el = box({ id: 'cardio', label: name, int: true, empty: 'Add', off: later(), get: () => (c() ? c().n : null), set: (v) => set(kind, v) });
+  const card = h('section', { class: 'card lift c-workout' }, h('div', { class: 'label' }, sign(walk ? 'steps' : 'workout'), h('b', { text: walk ? 'Walk' : 'Finish with' })),
+    h('h2', { text: title[kind] }), text && h('p', { class: 'target', text }), h('p', { class: 'tip', text: tipOf(last) }),
+    h('label', { class: 'low' }, h('span', { class: 'num' }, grow(el), h('span', { class: 'unit', text: walk ? 'minutes' : 'rounds done' }))),
     kinds[1] && !later() ? h('button', { type: 'button', class: 'swap', onclick: () => { set(kinds.find((k) => k !== kind), c() ? c().n : null); render(true); } }, icon(ICON.swap),
       h('span', {}, kind === kinds[0] ? 'Bike taken? Use the ' : 'Back to the ', h('b', { text: kind === kinds[0] ? 'rowing machine' : 'bike' }))) : null);
+  bind(() => card.classList.toggle('empty', el.value === ''));
+  return card;
 };
 const workoutPage = () => {
   const id = E.sessionOf(S, ui.day);
@@ -1207,34 +1643,32 @@ const workoutPage = () => {
   const names = DATA.workouts.map((x) => [x.id, x.n]).concat([['walk', 'Brisk walk'], ['rest', 'Rest']]);
   const pick = h('select', { 'aria-label': 'Workout of this day', disabled: later(), onchange: (e) => { const v = e.target.value; touch((d) => { d.w = v; }); render(); } },
     names.map(([v, n]) => h('option', { value: v, selected: v === id, text: n })));
-  const top = head(name, weekLabel(), todayButton(), h('label', { class: 'change' }, 'Change', icon(ICON.choose), pick));
-  const allDone = () => { const t = E.setsDone(S, ui.day); return t.done >= t.of; };
-  const progress = () => { const t = E.setsDone(S, ui.day); return allDone() ? `All ${t.of} sets done` : `${t.done} of ${t.of} sets`; };
-  const piece = (slot) => {        // one piece of the bar for each lift
-    const fill = h('i');
-    const n = E.setsIn(week, slot.sets);
-    bind(() => { fill.style.width = (100 * E.typed(liftOf(slot).reps.slice(0, n)).length) / n + '%'; });
-    return h('span', {}, fill);
-  };
+  const change = h('label', { class: 'change' }, 'Change', icon(ICON.choose), pick);
+  const count = () => E.setsDone(S, ui.day);
+  const allDone = () => { const t = count(); return t.done >= t.of; };
   const ups = w ? w.slots.filter((slot) => { const ex = E.pickOf(slot, liftOf(slot).x); return E.hint(E.lastRecord(S, slot, ex.id, ui.day), slot, ex, week).up; }).length : 0;
-  const walkBar = h('i');
-  if (id === 'walk') bind(() => { walkBar.style.width = Math.min(100, walked() / 0.3) + '%'; });
-  const hero = w ? h('section', { class: 'hero sets' }, live_('b', '', progress),
-    show(h('span', { class: 'ups' }, icon(ICON.up), `Go up on ${ups} lift${ups === 1 ? '' : 's'}`), () => ups > 0 && !allDone()), show(h('span', { text: shortDate(ui.day) }), () => !ups || allDone()), h('div', { class: 'segs' }, w.slots.map(piece)))
-    : id === 'walk' ? h('section', { class: 'hero sets' }, live_('b', '', () => (walked() ? `${walked()} min done` : '30–40 minutes')), h('span', { text: shortDate(ui.day) }), h('div', { class: 'segs' }, h('span', {}, walkBar)))
-    : h('section', { class: 'hero' }, h('p', { class: 'lead', text: 'No lifting. Eat the same food, walk a little and sleep well.' }), h('p', { class: 'quiet', text: 'Trained anyway? Tap Change above and pick the workout.' }));
+  const say = () => {
+    if (allDone()) return 'You did every set. Well done.';
+    if (easy) return 'Easy week: half the sets. Stop 3–4 reps early.';
+    if (ups) return `Go up on ${ups} lift${ups === 1 ? '' : 's'} today.`;
+    return 'Leave 2 good reps in every set.';
+  };
+  const hero = w ? h('section', { class: 'card hero metric c-workout' }, h('div', { class: 'label' }, sign('workout'), h('b', { text: 'Sets' }), h('span', { class: 'side', text: `${w.slots.length} lifts` })),
+    live_('p', 'say', say), h('div', { class: 'low sets' }, h('p', { class: 'num' }, live_('b', '', () => String(count().done)), h('span', { class: 'unit', text: `of ${count().of} sets` })), liftBars(w)))
+    : id === 'walk' ? null
+    : h('section', { class: 'card hero c-workout' }, h('div', { class: 'label' }, sign('workout'), h('b', { text: 'Rest day' })), h('p', { class: 'say', text: 'No lifting. Eat the same food, walk a little and sleep well.' }), h('p', { class: 'quiet', text: 'Trained anyway? Tap Change above and pick the workout.' }));
   const noteBox = h('textarea', { id: 'note', rows: 3, placeholder: 'How did it feel?', maxlength: 1000, disabled: later(), oninput: (e) => touch((d) => { d.note = e.target.value; }) });
   noteBox.value = dayNow().note || '';
   const rounds = E.roundsIn(week);
-  const body = h('div', { class: 'session s-' + (w ? w.id : 'rest') },
+  const whole = long('');
+  if (w) bind(() => { const t = count(); whole.set(t.done / t.of); });
+  const small = w && [h('p', {}, h('b', { text: name })), live_('p', 'end', () => (allDone() ? `All ${count().of} sets done` : `${count().done} of ${count().of} sets`)), h('span', { class: 'whole c-workout' }, whole.el)];
+  return [crown(name, dayLabel(), { week: true, side: change, small }), hero, laterNote(),
     w ? w.slots.map(liftCard) : null,
     w && w.cardio ? cardioCard(['bike', 'row'], { bike: 'Bike intervals', row: 'Rowing intervals' }, `${rounds} × 30 sec hard, 60 sec easy`, 'Rounds done',
       (last) => (easy ? `Today: ${rounds} rounds, easy week` : last == null ? `Start with ${DATA.firstRounds} rounds. Build up to ${DATA.rounds}.` : `Last: ${last} rounds. Today: ${Math.min(last + 1, DATA.rounds)}.`)) : null,
-    id === 'walk' ? cardioCard(['walk'], { walk: 'Your walk' }, null, 'Minutes walked', (last) => (last == null ? 'No record yet' : `Last: ${last} min`)) : null,
-    h('section', { class: 'lift' }, h('label', { for: 'note' }, h('h2', { text: 'Notes' })), noteBox));
-  const whole = h('i');
-  if (w) bind(() => { const t = E.setsDone(S, ui.day); whole.style.width = (100 * t.done) / t.of + '%'; });
-  return [w && mini(hero, h('p', {}, h('b', { text: name })), live_('p', 'end', progress), h('span', { class: 'bar' }, whole)), top, weekStrip(), hero, laterNote(), easy && w ? note('Easy week', 'Half the sets. Stop 3–4 reps early. Next week you go back to the weights of week\u00a06.') : null, body];
+    id === 'walk' ? cardioCard(['walk'], { walk: '30–40 minutes' }, null, 'Minutes walked', (last) => (last == null ? 'Fast enough to warm up, easy enough to talk.' : `Last: ${last} min`)) : null,
+    h('section', { class: 'card lift' }, h('label', { for: 'note' }, h('h2', { text: 'Notes' })), noteBox)];
 };
 
 // ---------------------------------------------------------------- progress
@@ -1254,37 +1688,33 @@ const weightChart = (upTo) => {
     if (list.length) weeks.push({ x: list.reduce((a, b) => a + E.dayNo(b.day), 0) / list.length, kg: E.averageWeight(S, w), w });
   }
   if (days.length < 2) {
-    return h('div', { class: 'soon' }, g('svg', { viewBox: '0 0 325 96', class: 'chart', 'aria-hidden': 'true' }, [12, 48, 84].map((y) => g('line', { class: 'gridline', x1: 0, x2: 325, y1: y, y2: y })),
-      g('path', { class: 'goal', d: 'M0 14L325 66V84Z' }), g('path', { class: 'later-line', d: 'M4 15C60 20 80 34 130 36S220 60 321 72' }), g('circle', { class: 'weekdot', cx: 4, cy: 15, r: 5 })),
-    h('p', { class: 'lead', text: 'Your weight chart starts here' }),
+    return h('div', { class: 'soon' }, g('svg', { viewBox: '0 0 316 92', class: 'chart', 'aria-hidden': 'true' },
+      g('path', { class: 'goal', d: 'M0 12L316 62V80Z' }), g('path', { class: 'later-line', d: 'M5 13C60 18 80 32 126 34S216 58 311 69' }), g('circle', { class: 'weekdot', cx: 5, cy: 13, r: 5 })),
     h('p', { class: 'quiet', text: days.length ? 'One morning is in. One more starts the chart.' : 'Type your weight every morning. The chart starts after 2 mornings.' }),
-    days.some((d) => d.day === upTo) ? null : button('go light', 'Type today’s weight', () => { go({ tab: 'food', day: upTo }); $('wt').focus(); }));
+    days.some((d) => d.day === upTo) ? null : button('go light', 'Type today’s weight', () => { go({ tab: 'summary', day: upTo }); $('wt').scrollIntoView({ block: 'center' }); $('wt').focus(); }));
   }
   const start = E.startWeight(S);
   const lastX = Math.max(91, days[days.length - 1].x + 2);
   const goal = E.goalOn(start, 91);
   const all = days.map((d) => d.kg).concat(start, goal.lo);
-  const W = 325, H = 212, L = 26, R = 40, T = 10, B = 26;
+  const W = 316, H = 206, L = 4, R = 34, T = 8, B = 24;
   let lo = Math.floor(Math.min(...all) - 0.5), hi = Math.ceil(Math.max(...all) + 0.5);
   const step = [1, 2, 5, 10, 20, 50].find((s) => (hi - lo) / s <= 5) || 100;
   lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
   const X = (x) => L + ((x - 1) / (lastX - 1)) * (W - L - R);
   const Y = (kg) => T + ((hi - kg) / (hi - lo)) * (H - T - B);
   const lines = [];
-  for (let v = lo; v <= hi; v += step) lines.push(g('line', { class: 'gridline', x1: L, x2: W - R, y1: Y(v), y2: Y(v) }), g('text', { class: 'tick-y', x: L - 6, y: Y(v) + 4, text: v }));
-  const dates = DATA.photoDays.map((n, i) => g('text', { class: 'tick-x', x: X(n), y: H - 6, 'text-anchor': i === 0 ? 'start' : i === 3 ? 'end' : 'middle', text: dayMonth(E.add(DATA.start, n - 1)) }));
+  for (let v = lo; v <= hi; v += step) lines.push(g('line', { class: 'gridline', x1: 0, x2: W - R + 4, y1: Y(v), y2: Y(v) }), g('text', { class: 'tick-y', x: W - R + 10, y: Y(v) + 4, text: v }));
+  const dates = DATA.photoDays.map((n, i) => g('text', { class: 'tick-x', x: X(n), y: H - 4, 'text-anchor': i === 0 ? 'start' : i === 3 ? 'end' : 'middle', text: dayMonth(E.add(DATA.start, n - 1)) }));
   const end = weeks[weeks.length - 1];
   const guide = g('line', { class: 'guide', y1: T, y2: H - B, visibility: 'hidden' });
   const svg = g('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': `Morning weight. Latest week average ${one(end.kg)} kg. All week averages are in the table below.` },
     g('path', { class: 'goal', d: `M${X(1)} ${Y(start)}L${X(91)} ${Y(goal.hi)}V${Y(goal.lo)}Z` }), lines, dates, guide,
-    days.map((d) => g('circle', { class: 'daydot', cx: X(d.x), cy: Y(d.kg), r: 2.2 })),
+    days.map((d) => g('circle', { class: 'daydot', cx: X(d.x), cy: Y(d.kg), r: 1.9 })),
     weeks.length > 1 ? g('polyline', { class: 'line', points: weeks.map((p) => `${X(p.x)},${Y(p.kg)}`).join(' ') }) : null,
-    weeks.map((p) => g('circle', { class: 'weekdot', cx: X(p.x), cy: Y(p.kg), r: 4 })),
-    end.x < 78 ? g('text', { class: 'tick-x', x: X(91) + 6, y: Y((goal.lo + goal.hi) / 2) + 4, text: `${E.whole(goal.lo)}–${E.whole(goal.hi)}` }) : null,
-    g('text', { class: 'end', x: X(end.x) + 9, y: Y(end.kg) + 5, text: one(end.kg) }));
-  const legend = h('p', { class: 'legend' }, [['dot', 'Each morning'], ['avg', 'Week average'], ['way', 'Goal']].map(([cls, text]) => h('span', { class: 'k-' + cls, text })));
-  const reading = h('p', { class: 'legend reading', hidden: true });
-  const caption = h('figcaption', {}, legend, reading);
+    g('circle', { class: 'weekdot', cx: X(end.x), cy: Y(end.kg), r: 5.5 }));
+  const legend = h('p', { class: 'legend' }, [['avg', 'Week average'], ['dot', 'Each morning'], ['way', 'Goal']].map(([cls, text]) => h('span', { class: 'k-' + cls, text })));
+  const reading = h('p', { class: 'legend reading2', hidden: true });
   const at = (e) => {
     const r = svg.getBoundingClientRect();
     const px = ((e.clientX - r.left) / r.width) * W;
@@ -1298,9 +1728,9 @@ const weightChart = (upTo) => {
   svg.addEventListener('pointermove', at);
   svg.addEventListener('pointerleave', leave);
   svg.addEventListener('pointercancel', leave);
-  return h('figure', {}, svg, caption);
+  return h('figure', {}, svg, h('figcaption', {}, legend, reading));
 };
-const table = (head, rows, cls) => h('table', { class: cls || '' }, h('thead', {}, h('tr', {}, head.map((t) => h('th', { scope: 'col', text: t })))),
+const table = (head, rows) => h('table', {}, h('thead', {}, h('tr', {}, head.map((t) => h('th', { scope: 'col', text: t })))),
   h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c, i) => h(i ? 'td' : 'th', i ? { text: c } : { scope: 'row', text: c }))))));
 const progressPage = () => {
   const t = today();
@@ -1309,34 +1739,36 @@ const progressPage = () => {
   const latest = stats.find((s) => s.wt != null);
   const c = E.check(S, t);
   const dash = (v, f) => (v == null ? '–' : f(v));
-  const lifts = DATA.mainLifts.map((id) => ({ n: E.slots[id].main.n, r: E.liftProgress(S, id, t) }));
-  const waists = Object.keys(S.days).filter((d) => S.days[d].waist != null).sort().map((d) => S.days[d].waist);
+  const lifts = DATA.mainLifts.map((id) => ({ n: E.slots[id].main.n, r: E.liftProgress(S, id, t) })).filter((l) => l.r);
+  const heavy = Math.max(...lifts.map((l) => l.r.last));
   const marks = E.checkpoints(S);
-  const act = c.kind && c.kind !== 'ok';
+  const start = E.startWeight(S);
+  const lost = latest && start != null ? start - latest.wt : 0;
   const part = (title, ...kids) => h('section', {}, h('h2', { class: 'title', text: title }), kids);
-  const card = (cls, ...kids) => h('div', { class: 'card ' + cls }, kids);
-  return [head('Progress', week <= DATA.weeks ? `Week ${week} of ${DATA.weeks}` : `Week ${week}`),
-    h('section', { class: 'hero' }, latest || waists.length ? h('div', { class: 'tiles' },
-      h('div', {}, h('b', { text: latest ? one(latest.wt) : '–' }), h('span', { text: latest && latest.w !== week ? `kg, week ${latest.w}` : 'kg this week' })),
-      h('div', {}, h('b', { text: latest && latest.change != null ? signed(latest.change) : '–' }), h('span', { text: 'kg in a week' })),
-      h('div', {}, h('b', { text: waists.length ? String(waists[waists.length - 1]) : '–' }), h('span', { text: waists.length > 1 ? `cm waist, was\u00a0${waists[0]}` : 'cm waist' }))) : null,
-    weightChart(t)),
-    part('3-week check', card('pad', h('div', { class: act ? 'verdict act' : 'verdict' }, badge(act ? 'alert' : c.kind ? 'check' : 'wt', act ? 'warm' : c.kind ? 'ok' : 'wt'),
-      h('div', {}, h('p', { text: c.week ? `Week ${c.week}: ${checkText(c)}` : 'Weigh yourself at least 3 mornings a week. The check tells you if you need more or less rice.' }),
-        c.next && h('p', { class: 'hint', text: `Next check: ${longDate(c.next)}` }))))),
-    marks[0].lo && part('Goals', h('ul', { class: 'plainlist goals card' }, marks.map((m, i) => h('li', { class: m.day <= t ? 'past' : null }, h('span', { text: i ? longDate(m.day) : 'Start, ' + dayMonth(m.day) }), h('b', { text: i ? `${m.lo}–${m.hi} kg` : `${E.startWeight(S)} kg` }))))),
-    stats.some((s) => s.any) && part('Each week', card('tablecard', table(['Week', 'Weight', 'Change', 'Protein', 'kcal', 'Gym'], stats.map((s) => [s.w, dash(s.wt, one), dash(s.change, signed), dash(s.p, (v) => E.whole(v) + ' g'), dash(s.k, comma), s.any ? `${s.gym}/5` : '–']))),
-      h('p', { class: 'hint pad-x', text: 'Day averages. Today’s food is added tomorrow.' })),
-    lifts.some((l) => l.r) && part('Main lifts', h('ul', { class: 'plainlist card' }, lifts.map((l) => h('li', {}, h('span', { text: l.n }), h('b', { text: l.r ? (l.r.weeks > 1 ? `${l.r.first} → ${l.r.last} kg` : `${l.r.last} kg`) : '–' }))))),
-    stats.some((s) => s.any) && part('Sleep, steps, water, waist', card('tablecard',
-      table(['Week', 'Sleep', 'Steps', 'Water', 'Waist'], stats.map((s) => [s.w, dash(s.sleep, (v) => one(v) + ' h'), dash(s.steps, comma), dash(s.water, (v) => one(v) + ' L'), dash(s.waist, (v) => v + ' cm')]))))];
+  const spot = (name, big, small, grey) => h('div', { class: grey ? 'grey' : null }, h('h3', { class: 'spot', text: name }), num(big, small));
+  const seven = ['p', 'k', 'sleep', 'steps', 'water'].map((key) => [key, averageOf(key, lastDays(7, t))]).filter(([, v]) => has(v));
+  return [crown('Progress', week <= DATA.weeks ? `Week ${week} of ${DATA.weeks}` : `Week ${week}`),
+    h('section', { class: 'card hero c-wt' }, label('wt', 'Weight', null, () => open({ name: 'metric', key: 'wt' })),
+      h('p', { class: 'say', text: !latest ? 'Your weight chart starts here.' : lost >= 0.1 ? `You are ${one(lost)} kg lighter than at the start.` : lost <= -0.1 ? `You are ${one(-lost)} kg heavier than at the start.` : 'This is where you start.' }),
+      latest && h('div', { class: 'sums duo plain' }, spot(latest.w === week ? 'This week' : `Week ${latest.w}`, one(latest.wt), 'kg'), marks[3].lo && spot(`Goal, ${dayMonth(marks[3].day)}`, `${marks[3].lo}–${marks[3].hi}`, 'kg', true)),
+      weightChart(t)),
+    h('section', { class: 'card c-wt' }, h('div', { class: 'label' }, sign(c.kind && c.kind !== 'ok' ? 'alert' : 'day'), h('b', { text: '3-week check' }), c.next && h('span', { class: 'side', text: `Next: ${dayMonth(c.next)}` })),
+      h('p', { class: 'say', text: c.week ? `Week ${c.week}: ${checkText(c)}` : 'Weigh yourself at least 3 mornings a week. The check tells you if you need more or less rice.' })),
+    seven.length ? part('Last 7 days', h('ul', { class: 'plainlist card' }, seven.map(([key, v]) => { const m = METRIC[key]; return h('li', { class: 'c-' + m.c }, h('button', { type: 'button', onclick: () => open({ name: 'metric', key }) },
+      sign(m.sign || key), h('span', { text: m.name }), h('b', { text: `${m.as(v)} ${m.unit}` }), icon(ICON.next))); }))) : null,
+    lifts.length ? part('Main lifts', h('div', { class: 'card pad c-workout strong' }, lifts.map((l) => { const bar = long(`${l.r.last} kg`); bar.set(l.r.last / heavy); const up = l.r.last - l.r.first;
+      return h('div', {}, h('p', {}, h('b', { text: l.n }), l.r.weeks > 1 && h('span', { text: up ? `${up > 0 ? '+' : '−'}${Math.abs(Math.round(up * 10) / 10)} kg` : 'Same' })), bar.el); }))) : null,
+    marks[0].lo && part('Goals', h('ul', { class: 'plainlist goals card c-wt' }, marks.map((m, i) => h('li', { class: m.day <= t ? 'past' : null }, h('span', { text: i ? longDate(m.day) : 'Start, ' + dayMonth(m.day) }), h('b', { text: i ? `${m.lo}–${m.hi} kg` : `${start} kg` }))))),
+    stats.some((s) => s.any) && part('Each week', h('div', { class: 'card tablecard' }, table(['Week', 'Weight', 'Change', 'Protein', 'kcal', 'Gym'], stats.map((s) => [s.w, dash(s.wt, one), dash(s.change, signed), dash(s.p, (v) => E.whole(v) + ' g'), dash(s.k, comma), s.any ? `${s.gym}/5` : '–']))),
+      h('div', { class: 'card tablecard' }, table(['Week', 'Sleep', 'Steps', 'Water', 'Waist'], stats.map((s) => [s.w, dash(s.sleep, (v) => one(v) + ' h'), dash(s.steps, comma), dash(s.water, (v) => one(v) + ' L'), dash(s.waist, (v) => v + ' cm')]))),
+      h('p', { class: 'hint pad-x', text: 'Day averages. Today’s food is added tomorrow.' }))];
 };
 
 // ---------------------------------------------------------------- more: backup, plan, own foods
 const backup = () => {
   const name = 'daily-log-' + today();
   const text = JSON.stringify({ ...S, backup: today() });
-  const done = () => { S.backup = today(); save(); render(true); toast('Backup saved'); };
+  const done = () => { S.backup = today(); save(); render(true); toast('File saved'); };
   const byHand = () => open({ name: 'copy', text });
   const files = [['json', 'application/json'], ['txt', 'text/plain']].map(([end, type]) => new File([text], `${name}.${end}`, { type }));
   const file = navigator.canShare && files.find((f) => { try { return navigator.canShare({ files: [f] }); } catch (e) { return false; } });
@@ -1348,15 +1780,21 @@ const backup = () => {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
   done();
 };
+const copyText = (text, ok, box) => {       // box: where the text already stands on the page
+  const old = () => {
+    const area = box || h('textarea', { class: 'raw', readonly: true });
+    if (!box) { area.value = text; document.body.append(area); }
+    area.focus(); area.setSelectionRange(0, text.length);
+    if (document.execCommand('copy')) ok();
+    if (!box) area.remove();
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, old); else old();
+};
 const copyPage = () => {
   const area = h('textarea', { class: 'raw', rows: 8, readonly: true, 'aria-label': 'Backup text' });
   area.value = ui.sub.text;
-  return [subHead('Backup'), h('section', { class: 'form card pad' }, h('p', { text: 'Copy this text and paste it into a note or a message to yourself. It is your whole log.' }), area,
-    button('go', 'Copy', () => {
-      const ok = () => { S.backup = today(); save(); toast('Copied. Now paste it somewhere safe.'); };
-      const old = () => { area.focus(); area.setSelectionRange(0, area.value.length); if (document.execCommand('copy')) ok(); };
-      if (navigator.clipboard) navigator.clipboard.writeText(area.value).then(ok, old); else old();
-    }))];
+  return [subHead('Backup'), h('section', { class: 'form card pad first' }, h('p', { text: 'Copy this text and paste it into a note or a message to yourself. It is your whole log.' }), area,
+    button('go', 'Copy', () => copyText(area.value, () => { if (!broken) { S.backup = today(); save(); } toast('Copied. Now paste it somewhere safe.'); }, area)))];
 };
 const describe = (log) => {
   const days = Object.keys(log.days).sort();
@@ -1382,14 +1820,48 @@ const restorePage = () => {
   };
   const file = h('input', { type: 'file', class: 'file', 'aria-label': 'Backup file', onchange: () => { if (file.files[0]) file.files[0].text().then(tryText); } });
   const area = h('textarea', { class: 'raw', rows: 4, 'aria-label': 'Backup text', oninput: () => { if (area.value.trim()) tryText(area.value.trim()); } });
-  return [subHead('Restore'), h('section', { class: 'form card pad' }, h('p', { text: 'Choose the backup file. You will see what is in it before anything changes.' }),
+  return [subHead('Restore'), h('section', { class: 'form card pad first' }, h('p', { text: 'Choose the backup file. You will see what is in it before anything changes.' }),
     h('label', { class: 'go' }, 'Choose the file', file), h('p', { class: 'hint', text: 'Or paste the backup text here:' }), area, out)];
 };
-const THEMES = [['auto', 'Auto'], ['light', 'White'], ['dark', 'Dark']];
-const themeCard = () => {
-  const chips = THEMES.map(([v, text]) => button('chip', text, () => { write(KEY_LOOK, v); applyLook(); sync(); }));
-  bind(() => chips.forEach((c, i) => { const on = chosenLook() === THEMES[i][0]; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); }));
-  return h('section', {}, h('h2', { class: 'title', text: 'Theme' }), h('div', { class: 'card theme' }, h('div', { class: 'chips' }, chips)), h('p', { class: 'hint pad-x', text: 'Auto copies your iPhone.' }));
+// The key opens the private store, and nothing else. It is typed or pasted once.
+const KEY_TROUBLE = { typo: 'This does not look like the key. Copy the whole key again.', key: 'GitHub does not accept this key. Copy it again, or make a new one.',
+  store: 'This key does not open the backup. Make it again and choose the store “daily-log-backup”.', file: 'The online copy cannot be read. It was not changed.',
+  offline: 'No internet now. The key is saved, the backup starts when you are online.', later: 'GitHub is busy. The key is saved, the app tries again soon.' };
+const keyPage = () => {
+  const out = h('p', { class: 'odd', role: 'status', hidden: true });
+  const tell = (text) => { out.textContent = text; out.hidden = !text; };
+  const field = h('input', { id: 'key', class: 'box text', type: 'password', name: 'password', autocomplete: 'current-password', 'aria-label': 'Backup key', placeholder: 'Paste the key here' });
+  const send = async (e) => {
+    if (e) e.preventDefault();
+    tell('Checking…');
+    const had = Object.keys(S.days).length;
+    const why = await cloud.connect(field.value);
+    if (why && !['offline', 'later'].includes(why)) { tell(KEY_TROUBLE[why]); return; }
+    if (!ui.sub || ui.sub.name !== 'key') return;
+    close();
+    if (why) toast(KEY_TROUBLE[why]); else if (had) toast('Automatic backup is on: ' + describe(S));
+  };
+  const connect = h('button', { class: 'go light', type: 'submit', text: 'Connect', hidden: true });
+  field.addEventListener('input', () => { connect.hidden = !field.value; });
+  const paste = async () => {
+    try { field.value = await navigator.clipboard.readText(); } catch (e) { field.focus(); tell('Hold your finger on the box above and tap Paste.'); return; }
+    connect.hidden = !field.value;
+    send();
+  };
+  return [subHead('Automatic backup'), h('section', { class: 'card first c-food' }, h('div', { class: 'label' }, sign('cloud'), h('b', { text: 'Your key' })),
+    h('p', { class: 'say', text: 'With the key, every change is saved online by itself, in your own private store.' }),
+    h('p', { class: 'quiet', text: 'Deleted the icon? Add it again, paste the key once, and the whole log comes back.' }),
+    h('form', { class: 'keyform', onsubmit: send }, h('input', { type: 'text', name: 'username', autocomplete: 'username', value: 'Daily log', hidden: true }), field, out,
+      button('go', 'Paste the key', paste), connect))];
+};
+const THEMES = [['dark', 'Dark'], ['light', 'White'], ['auto', 'Auto']];
+const cloudCard = () => {
+  const on = !!cloud.key();
+  const card = h('section', { class: 'card c-food' }, h('div', { class: 'label' }, sign('cloud'), h('b', { text: 'Automatic backup' }), live_('span', 'side cloud-state', () => (cloud.key() ? 'On' : 'Off'))),
+    h('p', { class: 'say' }, live_('span', '', () => (cloud.key() ? cloudText() + '.' : 'Your log is only on this phone.'))),
+    live_('p', 'quiet', () => (!cloud.key() ? 'If the icon is deleted, the log goes too. Turn this on and every change is saved online by itself.' : cloudBad() ? 'Your log on this phone is safe. Put in the key again to go on.' : 'Every change is saved online by itself. If the icon is ever deleted, open your private link and everything is back.')),
+    on && !cloudBad() ? button('go light', 'Save now', () => { cloud.run(true).then(() => toast(cloudText())); }) : button('go', on ? 'Put in the key again' : 'Turn it on', () => open({ name: 'key' })));
+  return card;
 };
 const morePage = () => {
   const t = today();
@@ -1406,14 +1878,10 @@ const morePage = () => {
     } }, icon(ICON.cross)));
   const plain = JSON.stringify(items()) === JSON.stringify(E.defaultPlan);
   const row = (text, onclick) => h('button', { type: 'button', class: 'row', onclick }, text, icon(ICON.next));
-  return [head('More', 'Daily log'),
-    h('section', {}, h('h2', { class: 'title', text: 'Backup' }), h('div', { class: 'card' }, h('div', { class: 'pad' },
-      h('div', { class: 'state' }, badge(S.backup ? 'check' : 'save', S.backup ? 'ok' : 'warm'), h('div', {}, h('b', { text: S.backup ? `Last backup: ${longDate(S.backup)}` : 'No backup yet' }),
-        h('p', { class: 'hint', text: 'Your log is saved only on this phone. If you delete the app icon, the log goes too. Save a backup every week.' }))),
-      button('go gap', 'Save a backup', backup),
-      h('p', { class: 'hint middle', text: 'On iPhone, choose “Save to Files”.' })),
-    row('Restore a backup', () => open({ name: 'restore' })))),
-    themeCard(),
+  return [crown('More', 'Daily log'), cloudCard(),
+    h('section', { class: 'card rows' }, cloud.key() && !cloudBad() && row('Copy my private link', () => copyText(location.origin + location.pathname + '#key=' + cloud.key(), () => toast('Copied. Paste it in Notes and keep it there.'))),
+      row('Save a file', backup), row('Restore from a file', () => open({ name: 'restore' }))),
+    h('section', {}, h('h2', { class: 'title', text: 'Theme' }), h('div', { class: 'theme' }, segments('Theme', THEMES, chosenLook, (v) => { write(KEY_LOOK, v); applyLook(); }))),
     h('section', {}, h('h2', { class: 'title', text: 'My planned food' }), h('div', { class: 'card plan' }, h('ul', { class: 'foods' }, items().map(planRow)),
       h('button', { type: 'button', class: 'add', onclick: () => open({ name: 'pick', to: 'plan' }) }, icon(ICON.plus), 'Add a food to the plan'),
       plain ? null : row('Go back to the first plan', () => {
@@ -1429,12 +1897,13 @@ const morePage = () => {
       } }, icon(ICON.cross)))))) : null,
     h('section', {}, h('h2', { class: 'title', text: 'Start weight' }), h('div', { class: 'card pad single' }, h('label', { for: 'start' }, h('b', { text: 'At the start' })),
       h('label', { class: 'amt' }, box({ id: 'start', label: 'Start weight, kg', get: () => E.startWeight(S), set: (v) => { S.start = v != null && v >= E.LIMIT.wt[0] && v <= E.LIMIT.wt[1] ? v : null; save(); } }), h('span', { class: 'unit', text: 'kg' }))), h('p', { class: 'hint pad-x', text: 'Your goals are counted from this weight.' })),
-    h('p', { class: 'foot', text: `Version ${VERSION}` })];
+    h('p', { class: 'foot', text: `Version ${VERSION} · updates come by themselves` })];
 };
 
 // ---------------------------------------------------------------- before the app: how to put it on the iPhone
 const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const linkKey = () => (/^#key=/.test(location.hash) ? cloud.read(location.hash) : '');       // the private link carries the key behind the #, which is never sent to a server
 const cover = (text) => h('header', { class: 'cover' }, h('div', { class: 'appicon' }, mark()), h('h1', { text: 'Daily log' }), h('p', { class: 'lead', text }));
 const installPage = () => {
   const ua = navigator.userAgent;
@@ -1442,27 +1911,32 @@ const installPage = () => {
   const v = Number((ua.match(/Version\/(\d+)/) || [])[1] || 0);
   const where = v >= 27 ? 'Tap the small button at the left of the address bar, then tap Share.' : v === 26 ? 'Tap ••• next to the address bar, then tap Share.' : 'Tap the Share button.';
   const li = (title, text) => h('li', {}, h('div', {}, h('b', { text: title }), text && h('p', {}, text)));
+  const key = linkKey();
   return [cover('Put it on your Home Screen. It takes 20 seconds.'),
-    safari ? null : note('First open this page in Safari', 'These steps work in Safari.', null, 'alert'),
+    key ? h('section', { class: 'card c-food' }, h('div', { class: 'label' }, sign('cloud'), h('b', { text: 'Your private link' })), h('p', { class: 'say', text: 'Icon already on your phone? Copy the key, open the icon, then More, Turn it on, Paste.' }),
+      button('go', 'Copy the key', () => copyText(key, () => toast('Key copied. Now open the icon.'))),
+      h('p', { class: 'quiet', text: 'Icon deleted? Follow the steps below on this page. Your log comes back.' })) : null,
+    safari ? null : note('First open this page in Safari', 'These steps work in Safari.', null, 'alert', 'workout'),
     h('ol', { class: 'steps card' },
       li(where, v >= 26 ? ['See a Share button ', icon(ICON.share, 'inline'), ' already? Tap that.'] : ['It looks like this: ', icon(ICON.share, 'inline')]),
       li('Scroll down and tap Add to Home Screen.', 'Not there? Tap Edit Actions at the bottom and add it.'),
       li('Keep “Open as Web App” on, then tap Add.', null),
       li('Close Safari. Open Daily log from its new icon.', 'Do the first opening with internet on. After that it works without.')),
-    h('p', { class: 'quiet', text: 'Always use the icon. Your log is kept there, not in Safari. If the icon brings you back to this page, delete it and add it again with “Open as Web App” on.' })];
+    h('p', { class: 'quiet', text: 'Always use the icon. Your log is kept there, not in Safari. If the icon brings you back to this page, add it once more with “Open as Web App” on.' })];
 };
 const computerPage = () => [cover('This app is made for your iPhone.'),
   h('section', { class: 'scan card' }, DATA.qr ? [g('svg', { viewBox: `0 0 ${DATA.qrSize} ${DATA.qrSize}`, class: 'qr', role: 'img', 'aria-label': 'QR code with the address of this page' }, g('path', { d: DATA.qr })),
     h('p', {}, h('b', { text: 'Point the iPhone camera at this code.' }), ' Then follow the steps on the phone.'), h('p', { class: 'hint', text: DATA.url.replace('https://', '') })] : h('p', { text: 'Open this address on your iPhone.' }),
   button('plainbtn', 'Use it on this computer instead', () => { write(KEY_HERE, '1'); begin(); }))];
-const brokenPage = () => [head('Your log', 'Daily log'),
-  note('The saved log cannot be read', 'Nothing was deleted. Copy it first, then restore your last backup or start again.', null, 'alert'),
-  h('section', { class: 'form' }, button('go', 'Copy the saved text', () => open({ name: 'copy', text: broken })), button('plainbtn', 'Restore a backup', () => open({ name: 'restore' })),
-    button('plainbtn', 'Start a new log', () => { if (write(KEY_OLD, broken)) { broken = null; S = E.empty(); save(); go({ tab: 'food' }); } }))];
+const brokenPage = () => [crown('Your log', 'Daily log'),
+  note('The saved log cannot be read', 'Nothing was deleted. Copy it first, then restore your last backup or start again.', null, 'alert', 'workout'),
+  h('section', { class: 'form after' }, cloud.key() ? button('go', 'Get the online copy', () => { if (write(KEY_OLD, broken)) { broken = null; S = E.empty(); save(); go({ tab: 'summary' }); cloud.run(true); } }) : null,
+    button(cloud.key() ? 'go light' : 'go', 'Copy the saved text', () => open({ name: 'copy', text: broken })), button('plainbtn', 'Restore from a file', () => open({ name: 'restore' })),
+    button('plainbtn', 'Start a new log', () => { if (write(KEY_OLD, broken)) { broken = null; S = E.empty(); save(); go({ tab: 'summary' }); } }))];
 
 // ---------------------------------------------------------------- putting it together
-const PAGES = { food: foodPage, workout: workoutPage, progress: progressPage, more: morePage, start: () => (isIOS() ? installPage() : computerPage()) };
-const SUBS = { pick: pickPage, new: newFoodPage, copy: copyPage, restore: restorePage };
+const PAGES = { summary: summaryPage, food: foodPage, workout: workoutPage, progress: progressPage, more: morePage, start: () => (isIOS() ? installPage() : computerPage()) };
+const SUBS = { metric: metricPage, pick: pickPage, new: newFoodPage, copy: copyPage, restore: restorePage, key: keyPage };
 const page = () => (ui.sub ? SUBS[ui.sub.name]() : broken ? brokenPage() : PAGES[ui.tab]());
 
 let seen = today();
@@ -1472,14 +1946,59 @@ const wake = () => {              // the iPhone keeps the app open for days: mov
   if (t !== seen) { seen = t; ui.day = t; ui.sub = null; render(); }
 };
 const rest = () => { if (ui.tab !== 'start') { save(); write(KEY_UI, JSON.stringify({ tab: ui.tab, day: ui.day, y: ui.sub ? ui.back : window.scrollY, at: now(), seen })); } };
-let fresher = false;              // a newer version of the app is ready
+
+// ---------------------------------------------------------------- newer versions of the app come by themselves
+let fresher = false;              // a newer version is on the phone, this page is the old one
+const freshen = () => {           // load it, but never while something is being typed
+  if (!fresher || typing(document.activeElement) || (ui.sub && ['new', 'key', 'restore'].includes(ui.sub.name))) return;
+  fresher = false;
+  rest();
+  location.reload();
+};
+const workers = () => ('serviceWorker' in navigator && location.protocol !== 'file:' ? navigator.serviceWorker : null);
+const onlineVersion = async () => ((await (await fetch('sw.js', { cache: 'no-store' })).text()).match(/VERSION = '(\w+)'/) || [])[1];
+let looking = false;
+const look = async () => {
+  if (looking || !workers() || navigator.onLine === false) return;
+  looking = true;
+  try {
+    const reg = await workers().getRegistration();
+    if (reg) await reg.update();
+    const v = await onlineVersion();
+    if (!v || v === VERSION) return;
+    // Normally the new one is loaded within seconds. If the phone keeps the old one, put the new page in its place, once for each version.
+    await new Promise((ok) => setTimeout(ok, 15000));
+    if (fresher || read(KEY_FORCED) === v) return;
+    const got = await fetch('./?' + v, { cache: 'reload' });
+    if (!got.ok || !(await got.clone().text()).includes(v)) return;
+    for (const name of await caches.keys()) if (name.startsWith('daily-log-')) await (await caches.open(name)).put('./', got.clone());
+    write(KEY_FORCED, v);
+    fresher = true;
+    freshen();
+  } catch (e) { /* no internet: next time */ } finally { looking = false; }
+};
+const listen = () => {
+  workers().addEventListener('message', (e) => {
+    if (!e.data || !e.data.version) return;
+    if (e.ports[0]) e.ports[0].postMessage('ok');
+    if (e.data.version !== VERSION) { fresher = true; freshen(); }
+  });
+  // The newer one took over but its message did not arrive
+  workers().addEventListener('controllerchange', () => { onlineVersion().then((v) => { if (v && v !== VERSION) { fresher = true; freshen(); } }).catch(() => {}); });
+  if (workers().startMessages) workers().startMessages();
+  workers().register('sw.js').then(look, () => {});
+  setInterval(() => { if (document.visibilityState === 'visible') look(); }, 30 * 6e4);
+};
+
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') { rest(); return; }
+  if (document.visibilityState === 'hidden') { rest(); if (ui.tab !== 'start' && cloud.dirty()) cloud.run(false); return; }
   applyLook();
-  if (fresher && !ui.sub) { location.reload(); return; }
+  if (fresher) freshen();
   wake();
-  if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then((r) => r && r.update()).catch(() => {});
+  look();
+  if (ui.tab !== 'start') cloud.run(true);
 });
+addEventListener('online', () => { if (ui.tab !== 'start') cloud.run(true); look(); });
 addEventListener('pagehide', rest);
 addEventListener('pageshow', wake);
 addEventListener('storage', (e) => { if (e.key === KEY) { broken = null; S = load(); render(true); } if (e.key === KEY_LOOK) { applyLook(); sync(); } });
@@ -1491,23 +2010,31 @@ document.addEventListener('touchstart', () => {}, { passive: true });
 let blurTimer;
 const typing = (el) => el && el.matches('input:not([type=file]), textarea');
 document.addEventListener('focusin', (e) => { if (typing(e.target)) { clearTimeout(blurTimer); document.body.classList.add('typing'); } });
-document.addEventListener('focusout', () => { blurTimer = setTimeout(() => { if (!typing(document.activeElement)) document.body.classList.remove('typing'); }, 120); });
+document.addEventListener('focusout', () => { blurTimer = setTimeout(() => {
+  if (typing(document.activeElement)) return;
+  document.body.classList.remove('typing');
+  if (stale) render(true);
+  freshen();
+}, 120); });
 
 const begin = () => {
   const app = standalone() || (!isIOS() && (read(KEY_HERE) || /Android/.test(navigator.userAgent)));
   if (!app) { ui.tab = 'start'; render(); return; }
-  ui.tab = 'food';
+  ui.tab = 'summary';
+  document.documentElement.classList.toggle('flat', standalone() && !parseFloat(getComputedStyle($('app')).paddingTop));      // nothing of the page is behind the clock
   let was = null;
   try { was = JSON.parse(read(KEY_UI)); } catch (e) { /* first start */ }
   if (was && PAGES[was.tab] && was.tab !== 'start' && was.seen === seen && now() - was.at < 3 * 36e5 && /^\d{4}-\d\d-\d\d$/.test(was.day)) {
     ui.tab = was.tab; ui.day = was.day; render(); window.scrollTo(0, was.y || 0);
   } else render();
+  if (read(KEY_SEEN) !== VERSION) { if (read(KEY_SEEN)) toast('The app is up to date now'); write(KEY_SEEN, VERSION); }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    const had = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.addEventListener('controllerchange', () => { fresher = had; });
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-  }
+  if (workers()) listen();
+  // The key comes from this phone. The one in the private link is used when there is none, or when the old one no longer works.
+  const given = linkKey();
+  if (given && !standalone()) history.replaceState(null, '', location.pathname);      // on a computer the key does not stay in the address bar
+  const start = cloud.key() || !given ? cloud.run(true) : cloud.connect(given);
+  start.then(() => { if (given && given !== cloud.key() && (!cloud.key() || cloudBad())) return cloud.connect(given); return null; }).then(() => { if (cloudBad() && ui.tab === 'summary' && !ui.sub) render(true); });
 };
 begin();
 </script>
