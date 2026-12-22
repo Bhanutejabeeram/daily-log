@@ -1,7 +1,7 @@
 /* Keeps a copy of the app on the phone, so it opens at once and without internet. The log itself is not in here. */
-const VERSION = '554e8f5aca';
-const CACHE = 'daily-log-554e8f5aca';
-const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const VERSION = '8c36921c5d';
+const CACHE = 'daily-log-8c36921c5d';
+const FILES = ['./', 'manifest.webmanifest', 'mark-180.png', 'mark-192.png', 'mark-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
